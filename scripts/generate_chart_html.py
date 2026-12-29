@@ -69,6 +69,14 @@ __PAGES_NAV__
       <p class="text-xs text-[var(--muted-foreground)] mt-1">
         Bubble size = tech workforce · Diagonal rays = home-price-to-wage multiples · Click any bubble or chip to pin its 15-year trail.
       </p>
+      <div class="mt-2.5 bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed space-y-2">
+        <p>
+          The salary-versus-home price tradeoff for engineers and tech workers has been discussed at length, but visualized less. In particular, Canada's situation (high home prices and low tech salaries) is floated as an explanation for its seemingly accelerating brain drain problem.
+        </p>
+        <p>
+          In this visualization, I've tried to illustrate the nature and scale of the problem by comparing large North American cities on average tech industry wage and typical home price. The <a href="#sources" class="underline underline-offset-2 text-[var(--primary)] hover:opacity-80 font-medium">data sources</a> are explained and linked. You can (and should!) feel free to quibble with the methods and sources, and you may note that there are different display options (nominal USD at market exchange rates, inflation-adjusted PPP, and ex-housing regional PPP) that change the numbers, but don't change the trend. The message here is unmistakeable: for tech talent, Canada has both a wage and an affordability problem.
+        </p>
+      </div>
     </div>
 
     <!-- 3-Way Price & PPP Basis Selector Bar -->
@@ -242,6 +250,36 @@ __PAGES_NAV__
         </div>
       </div>
     </div>
+
+    <!-- Data Sources & Methods -->
+    <section id="sources" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs text-[var(--muted-foreground)] leading-relaxed scroll-mt-14">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-[var(--foreground)]">Data Sources &amp; Methods</h2>
+        <a href="https://github.com/graememoffat/north-america-tech-salaries-col#readme" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] underline underline-offset-2 hover:opacity-80 font-medium">
+          Full methodology, scripts &amp; CSVs on GitHub ↗
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Tech Wages &amp; Workforce</div>
+          <p>
+            Anchored to <a href="https://www.cbre.com/insights/reports/scoring-tech-talent-2026" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CBRE Scoring Tech Talent 2026</a> (tech-industry average annual wages and workforce snapshots). Annual U.S. dynamics and the Silicon Valley (San Jose MSA) vs. San Francisco (SF–Oakland–Berkeley MSA) split use <a href="https://www.bls.gov/oes/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BLS OEWS (SOC 15-0000)</a>; Canadian history incorporates <a href="https://www150.statcan.gc.ca/n1/en/catalogue/71-001-X" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Statistics Canada LFS</a> benchmarks. Cash wages exclude equity/RSU grants.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Typical Home Values</div>
+          <p>
+            U.S. metros anchored to Nov 2026 <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Zillow Home Value Index (ZHVI)</a> and extended back to 2011 via <a href="https://fred.stlouisfed.org/categories/32261" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">S&amp;P CoreLogic Case-Shiller</a> (FRED) and <a href="https://www.fhfa.gov/data/hpi" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">FHFA HPI</a>. Canadian metros use <a href="https://www.crea.ca/housing-market-stats/mls-home-price-index/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CREA MLS® HPI Composite Benchmarks</a> and regional board series (TRREB, GVR, QPAREB, OREB, CREB).
+          </p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">FX, Inflation &amp; PPP Adjustments</div>
+          <p>
+            Market FX uses <a href="https://www.bankofcanada.ca/rates/exchange/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Bank of Canada</a> annual CAD/USD averages. Real PPP deflates domestic series via <a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BLS CPI-U</a> &amp; <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000501" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan CPI</a> and converts with <a href="https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=CA" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">World Bank / OECD Household Consumption PPP</a>. Ex-Housing Regional PPP uses <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BEA MARPP</a> (ex-rent) and <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000301" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan Table 18-10-0003-01</a> (ex-shelter).
+          </p>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -276,7 +314,7 @@ __PAGES_NAV__
     const BASIS_META = {
       nominal: {
         short: "Nominal USD",
-        wageTitle: "Average Tech-Industry Annual Wage (Nominal USD, Market FX)",
+        wageTitle: "Avg. Tech-Industry Wage (Nominal USD, FX)",
         homeTitleLin: "Typical Home Value (Nominal USD, Market FX)",
         homeTitleLog: "Typical Home Value (Nominal USD, Log Scale)",
         inspWageHdr: "Nom. Wage",
@@ -287,7 +325,7 @@ __PAGES_NAV__
       },
       real_ppp: {
         short: "Real 2026 Int'l $",
-        wageTitle: "Real Tech-Industry Wage (Constant 2026 Int'l $, OECD/WB Consumption PPP)",
+        wageTitle: "Real Tech-Industry Wage (2026 Int'l $, PPP)",
         homeTitleLin: "Real Typical Home Value (Constant 2026 Int'l $, PPP)",
         homeTitleLog: "Real Typical Home Value (Constant 2026 Int'l $, Log Scale)",
         inspWageHdr: "Real PPP Wage",
@@ -298,7 +336,7 @@ __PAGES_NAV__
       },
       ex_housing_rpp: {
         short: "Ex-Housing Regional PPP",
-        wageTitle: "Ex-Housing Local Wage Buying Power (Real 2026 Int'l $ ÷ Local Non-Housing Price Index)",
+        wageTitle: "Ex-Housing Local Tech Wage (2026 Int'l $)",
         homeTitleLin: "Real Typical Home Value (Constant 2026 Int'l $, Unadjusted)",
         homeTitleLog: "Real Typical Home Value (Constant 2026 Int'l $, Log Scale)",
         inspWageHdr: "Ex-H. PPP Wage",
