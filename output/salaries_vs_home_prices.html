@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech Salaries vs. Home Prices — 2026 Top 50 North American Metros</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --content: #f1f5f9;
+      --border: #cbd5e1;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --card-border: #1f2937;
+      --content: #1e293b;
+      --border: #334155;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #60a5fa;
+      --chart-2: #f87171;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    .tab-nums { font-variant-numeric: tabular-nums; }
+    .bubble { transition: opacity 140ms ease, r 140ms ease, stroke-width 140ms ease; cursor: pointer; }
+    .bubble:hover, .bubble.active { stroke: var(--foreground); stroke-width: 2px; fill-opacity: 0.96; }
+    .btn-seg {
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .btn-seg:hover { border-color: var(--primary); }
+    .btn-seg[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--foreground); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <nav class="border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <a href="./" class="px-3 py-1.5 rounded-md font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+          2011–2026 Evolution (21 Metros)
+        </a>
+        <a href="./baseline-2026.html" aria-current="page" class="px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          2026 Snapshot (Top 50 Metros)
+        </a>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://github.com/graememoffat/north-america-tech-salaries-col" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+          Data &amp; Code on GitHub ↗
+        </a>
+        <button id="themeToggle" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" title="Toggle light/dark theme" aria-label="Toggle light or dark theme">
+          ☾ Dark
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-3 min-w-0">
+    <!-- Header -->
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">
+          Tech Salaries vs. Home Prices, North American Metros
+        </h1>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          Top 50 CBRE Scorecard Markets · 2026 Snapshot
+        </span>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] mt-1">
+        Full CBRE Scoring Tech Talent 2026 Top 50 (42 U.S. + 8 Canadian metros) plotted against November 2026 typical home values (Zillow ZHVI &amp; CREA MLS HPI at 1.421 CAD/USD). Click any bubble to pin details.
+      </p>
+    </div>
+
+    <!-- Scatter Card -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 select-none">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+        <div class="inline-flex items-center gap-1.5" role="group" aria-label="Country filter">
+          <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="ALL" data-active="true">All (50)</button>
+          <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="US" data-active="false">U.S. (42)</button>
+          <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="Canada" data-active="false">Canada (8)</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
+          <button id="flipAxesBtn" type="button" class="btn-seg px-2.5 py-1 rounded-md font-medium" data-active="true" title="Swap Home Value and Tech Wage axes">
+            ⇄ Flip Axes
+          </button>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="largeOnly" type="checkbox" class="accent-[var(--primary)]" />
+            <span>Large (&gt;50k)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="showGuides" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>3× / 5× / 8× guides</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="chartWrap" class="relative w-full overflow-x-auto min-w-0">
+        <svg id="plot" viewBox="0 0 920 430" class="w-full min-w-[600px] h-auto block" role="img" aria-label="Scatter plot of tech salaries versus typical home values across 50 North American metros in 2026"></svg>
+        <div id="tooltip" class="hidden pointer-events-none absolute z-20 w-64 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs shadow-lg"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>
+            U.S. (Zillow ZHVI, Nov 2026)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>
+            Canada (CREA HPI, 1.421 FX)
+          </span>
+          <span class="hidden sm:inline">· Bubble size = 2025 tech workforce</span>
+        </div>
+        <span>CBRE Scoring Tech Talent 2026 · Housing Nov 2026</span>
+      </div>
+    </div>
+
+    <!-- Top 50 CBRE 2026 Scorecard Table -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">CBRE 2026 Top 50 Scorecard &amp; Housing Ratios</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Click any column header to sort · Filtered by country/size controls above.</p>
+        </div>
+        <input id="searchInput" type="search" placeholder="Filter metro…" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)] w-48" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse tab-nums">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="sortable py-2 pr-2 font-semibold" data-sort="rank">#</th>
+              <th class="sortable py-2 pr-3 font-semibold" data-sort="market">Metro</th>
+              <th class="sortable py-2 pr-3 font-semibold" data-sort="country">Country</th>
+              <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="score">CBRE Score</th>
+              <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="wage">Avg. Tech Wage</th>
+              <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="home">Typical Home (USD)</th>
+              <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="ratio">Price / Wage</th>
+              <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="wf">Tech Workforce</th>
+              <th class="sortable py-2 font-semibold text-right" data-sort="growth">3-Yr Growth</th>
+            </tr>
+          </thead>
+          <tbody id="scoreTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = [{"rank":1,"market":"SF Bay Area","country":"US","size":"Large","score":81.98,"wf":375730,"growth":-6.0,"wage":211048,"home":1241082,"local":1241082,"cur":"USD","ratio":5.88,"redfin":1744467},{"rank":2,"market":"Seattle","country":"US","size":"Large","score":74.37,"wf":213010,"growth":13.1,"wage":190050,"home":699968,"local":699968,"cur":"USD","ratio":3.68,"redfin":797197},{"rank":3,"market":"Toronto","country":"Canada","size":"Large","score":72.73,"wf":358000,"growth":26.5,"wage":79798,"home":646728,"local":919000,"cur":"CAD","ratio":8.1,"redfin":null},{"rank":4,"market":"New York Metro","country":"US","size":"Large","score":70.38,"wf":394300,"growth":8.4,"wage":130538,"home":726397,"local":726397,"cur":"USD","ratio":5.56,"redfin":793211},{"rank":5,"market":"Austin","country":"US","size":"Large","score":64.26,"wf":103210,"growth":10.2,"wage":139866,"home":404897,"local":404897,"cur":"USD","ratio":2.89,"redfin":408564},{"rank":6,"market":"Washington, D.C.","country":"US","size":"Large","score":62.95,"wf":251920,"growth":-3.9,"wage":124586,"home":561039,"local":561039,"cur":"USD","ratio":4.5,"redfin":577968},{"rank":7,"market":"Boston","country":"US","size":"Large","score":62.88,"wf":159330,"growth":6.9,"wage":141703,"home":716673,"local":716673,"cur":"USD","ratio":5.06,"redfin":747373},{"rank":8,"market":"Dallas-Ft. Worth","country":"US","size":"Large","score":62.25,"wf":236620,"growth":18.7,"wage":104439,"home":352352,"local":352352,"cur":"USD","ratio":3.37,"redfin":398599},{"rank":9,"market":"Vancouver","country":"Canada","size":"Large","score":60.52,"wf":127700,"growth":11.1,"wage":86922,"home":742646,"local":1055300,"cur":"CAD","ratio":8.54,"redfin":null},{"rank":10,"market":"Waterloo Region","country":"Canada","size":"Small","score":60.0,"wf":41900,"growth":37.4,"wage":87955,"home":427234,"local":607100,"cur":"CAD","ratio":4.86,"redfin":null},{"rank":11,"market":"Montreal","country":"Canada","size":"Large","score":59.08,"wf":176900,"growth":4.3,"wage":72554,"home":412175,"local":585700,"cur":"CAD","ratio":5.68,"redfin":null},{"rank":12,"market":"Raleigh-Durham","country":"US","size":"Large","score":58.65,"wf":82770,"growth":16.5,"wage":123989,"home":421387,"local":421387,"cur":"USD","ratio":3.4,"redfin":null},{"rank":13,"market":"Atlanta","country":"US","size":"Large","score":58.24,"wf":135870,"growth":-2.5,"wage":106949,"home":368879,"local":368879,"cur":"USD","ratio":3.45,"redfin":383651},{"rank":14,"market":"Ottawa","country":"Canada","size":"Large","score":57.52,"wf":98100,"growth":0.8,"wage":80178,"home":427234,"local":607100,"cur":"CAD","ratio":5.33,"redfin":null},{"rank":15,"market":"Calgary","country":"Canada","size":"Large","score":57.12,"wf":80500,"growth":56.0,"wage":77019,"home":393737,"local":559500,"cur":"CAD","ratio":5.11,"redfin":null},{"rank":16,"market":"Denver","country":"US","size":"Large","score":56.95,"wf":123140,"growth":4.3,"wage":119453,"home":544289,"local":544289,"cur":"USD","ratio":4.56,"redfin":583947},{"rank":17,"market":"Salt Lake City","country":"US","size":"Large","score":56.12,"wf":67890,"growth":14.8,"wage":103870,"home":546664,"local":546664,"cur":"USD","ratio":5.26,"redfin":null},{"rank":18,"market":"Los Angeles-Orange Co.","country":"US","size":"Large","score":53.84,"wf":227350,"growth":0.9,"wage":122733,"home":946080,"local":946080,"cur":"USD","ratio":7.71,"redfin":921012},{"rank":19,"market":"Baltimore","country":"US","size":"Large","score":50.14,"wf":76460,"growth":2.2,"wage":130079,"home":389804,"local":389804,"cur":"USD","ratio":3.0,"redfin":408564},{"rank":20,"market":"Phoenix","country":"US","size":"Large","score":50.08,"wf":99220,"growth":-6.4,"wage":103702,"home":434502,"local":434502,"cur":"USD","ratio":4.19,"redfin":453406},{"rank":21,"market":"Chicago","country":"US","size":"Large","score":50.08,"wf":158470,"growth":1.1,"wage":104258,"home":354355,"local":354355,"cur":"USD","ratio":3.4,"redfin":378669},{"rank":22,"market":"San Diego","country":"US","size":"Large","score":48.93,"wf":75470,"growth":-0.9,"wage":139642,"home":919091,"local":919091,"cur":"USD","ratio":6.58,"redfin":921759},{"rank":23,"market":"Philadelphia","country":"US","size":"Large","score":47.99,"wf":107370,"growth":2.2,"wage":97853,"home":381125,"local":381125,"cur":"USD","ratio":3.89,"redfin":303931},{"rank":24,"market":"South Florida","country":"US","size":"Large","score":45.83,"wf":83130,"growth":12.4,"wage":90961,"home":475765,"local":475765,"cur":"USD","ratio":5.23,"redfin":551561},{"rank":25,"market":"Detroit","country":"US","size":"Large","score":45.83,"wf":92450,"growth":0.9,"wage":84589,"home":258166,"local":258166,"cur":"USD","ratio":3.05,"redfin":209264},{"rank":26,"market":"Charlotte","country":"US","size":"Large","score":45.34,"wf":71660,"growth":13.3,"wage":102656,"home":374066,"local":374066,"cur":"USD","ratio":3.64,"redfin":398599},{"rank":27,"market":"Orlando","country":"US","size":"Large","score":44.34,"wf":53230,"growth":16.7,"wage":88011,"home":377649,"local":377649,"cur":"USD","ratio":4.29,"redfin":398598},{"rank":28,"market":"Pittsburgh","country":"US","size":"Small","score":44.15,"wf":42270,"growth":8.4,"wage":112956,"home":222524,"local":222524,"cur":"USD","ratio":1.97,"redfin":261082},{"rank":29,"market":"Minneapolis-St. Paul","country":"US","size":"Large","score":43.82,"wf":84670,"growth":-5.1,"wage":113062,"home":379988,"local":379988,"cur":"USD","ratio":3.36,"redfin":398599},{"rank":30,"market":"Madison","country":"US","size":"Small","score":43.24,"wf":22900,"growth":1.8,"wage":122263,"home":414293,"local":414293,"cur":"USD","ratio":3.39,"redfin":null},{"rank":31,"market":"Tampa","country":"US","size":"Large","score":42.67,"wf":58070,"growth":7.2,"wage":87619,"home":354029,"local":354029,"cur":"USD","ratio":4.04,"redfin":373686},{"rank":32,"market":"Houston","country":"US","size":"Large","score":41.38,"wf":104080,"growth":7.3,"wage":95208,"home":297842,"local":297842,"cur":"USD","ratio":3.13,"redfin":323861},{"rank":33,"market":"Nashville","country":"US","size":"Small","score":40.79,"wf":49620,"growth":33.8,"wage":93109,"home":442098,"local":442098,"cur":"USD","ratio":4.75,"redfin":463371},{"rank":34,"market":"Portland","country":"US","size":"Large","score":39.61,"wf":63530,"growth":-3.5,"wage":124621,"home":528403,"local":528403,"cur":"USD","ratio":4.24,"redfin":551960},{"rank":35,"market":"Kansas City","country":"US","size":"Small","score":38.88,"wf":47360,"growth":-1.6,"wage":110190,"home":321740,"local":321740,"cur":"USD","ratio":2.92,"redfin":347777},{"rank":36,"market":"St. Louis","country":"US","size":"Large","score":38.26,"wf":51890,"growth":-3.2,"wage":81433,"home":269396,"local":269396,"cur":"USD","ratio":3.31,"redfin":293967},{"rank":37,"market":"Quebec City","country":"Canada","size":"Small","score":35.66,"wf":37200,"growth":0.0,"wage":71977,"home":319071,"local":453400,"cur":"CAD","ratio":4.43,"redfin":null},{"rank":38,"market":"Columbus","country":"US","size":"Small","score":34.63,"wf":45290,"growth":-8.7,"wage":103615,"home":322013,"local":322013,"cur":"USD","ratio":3.11,"redfin":353756},{"rank":39,"market":"Jacksonville","country":"US","size":"Small","score":34.07,"wf":28140,"growth":23.2,"wage":94520,"home":347085,"local":347085,"cur":"USD","ratio":3.67,"redfin":378669},{"rank":40,"market":"Indianapolis","country":"US","size":"Small","score":33.52,"wf":36350,"growth":8.0,"wage":93801,"home":287642,"local":287642,"cur":"USD","ratio":3.07,"redfin":308914},{"rank":41,"market":"Sacramento","country":"US","size":"Small","score":33.3,"wf":42970,"growth":8.4,"wage":125574,"home":566657,"local":566657,"cur":"USD","ratio":4.51,"redfin":577968},{"rank":42,"market":"Edmonton","country":"Canada","size":"Small","score":32.76,"wf":31200,"growth":1.3,"wage":70185,"home":291063,"local":413600,"cur":"CAD","ratio":4.15,"redfin":null},{"rank":43,"market":"San Antonio","country":"US","size":"Small","score":32.24,"wf":36990,"growth":14.7,"wage":84984,"home":269116,"local":269116,"cur":"USD","ratio":3.17,"redfin":298948},{"rank":44,"market":"Cleveland","country":"US","size":"Small","score":30.96,"wf":35160,"growth":1.6,"wage":84125,"home":246275,"local":246275,"cur":"USD","ratio":2.93,"redfin":258989},{"rank":45,"market":"Cincinnati","country":"US","size":"Small","score":30.11,"wf":37770,"growth":-0.3,"wage":86147,"home":301449,"local":301449,"cur":"USD","ratio":3.5,"redfin":308914},{"rank":46,"market":"Hartford","country":"US","size":"Small","score":27.3,"wf":24570,"growth":0.7,"wage":99066,"home":395308,"local":395308,"cur":"USD","ratio":3.99,"redfin":null},{"rank":47,"market":"Virginia Beach","country":"US","size":"Small","score":24.85,"wf":29730,"growth":-1.0,"wage":88159,"home":368109,"local":368109,"cur":"USD","ratio":4.18,"redfin":370697},{"rank":48,"market":"Richmond","country":"US","size":"Small","score":23.55,"wf":26520,"growth":-4.3,"wage":100182,"home":388210,"local":388210,"cur":"USD","ratio":3.88,"redfin":null},{"rank":49,"market":"Milwaukee","country":"US","size":"Small","score":18.29,"wf":25960,"growth":-10.0,"wage":83547,"home":378985,"local":378985,"cur":"USD","ratio":4.54,"redfin":350269},{"rank":50,"market":"Inland Empire","country":"US","size":"Small","score":13.27,"wf":23900,"growth":-3.8,"wage":86431,"home":576994,"local":576994,"cur":"USD","ratio":6.68,"redfin":567002}];
+
+    const LABELS_UNFLIPPED = {
+      "SF Bay Area":    {dx: -12, dy: 4, anchor: "end"},
+      "Seattle":        {dx: 0,   dy: -14, anchor: "middle"},
+      "Boston":         {dx: 10,  dy: 4, anchor: "start"},
+      "Austin":         {dx: 10,  dy: 4, anchor: "start"},
+      "San Diego":      {dx: 10,  dy: 4, anchor: "start"},
+      "New York Metro": {dx: -14, dy: -6, anchor: "end"},
+      "Los Angeles-Orange Co.": {dx: -12, dy: -5, anchor: "end"},
+      "Vancouver":      {dx: 10,  dy: 4, anchor: "start"},
+      "Toronto":        {dx: -13, dy: 4, anchor: "end"},
+      "Montreal":       {dx: -11, dy: 4, anchor: "end"},
+      "Waterloo Region":{dx: 9,   dy: 4, anchor: "start"},
+      "Pittsburgh":     {dx: 9,   dy: 4, anchor: "start"},
+      "Dallas-Ft. Worth":{dx: 11, dy: 12, anchor: "start"},
+      "Edmonton":       {dx: -8,  dy: 13, anchor: "end"},
+      "Washington, D.C.":{dx: 12, dy: -5, anchor: "start"}
+    };
+
+    const LABELS_FLIPPED = {
+      "SF Bay Area":    {dx: -14, dy: 4, anchor: "end"},
+      "Seattle":        {dx: 12,  dy: 4, anchor: "start"},
+      "Boston":         {dx: 11,  dy: -6, anchor: "start"},
+      "Austin":         {dx: -10, dy: -9, anchor: "end"},
+      "San Diego":      {dx: 10,  dy: 4, anchor: "start"},
+      "New York Metro": {dx: 14,  dy: 4, anchor: "start"},
+      "Los Angeles-Orange Co.": {dx: 12, dy: 4, anchor: "start"},
+      "Vancouver":      {dx: 11,  dy: 4, anchor: "start"},
+      "Toronto":        {dx: 0,   dy: 18, anchor: "middle"},
+      "Montreal":       {dx: 0,   dy: 16, anchor: "middle"},
+      "Waterloo Region":{dx: 9,   dy: -8, anchor: "start"},
+      "Pittsburgh":     {dx: -9,  dy: 4, anchor: "end"},
+      "Dallas-Ft. Worth":{dx: -11, dy: 12, anchor: "end"},
+      "Edmonton":       {dx: -8,  dy: 12, anchor: "end"},
+      "Washington, D.C.":{dx: -12, dy: -5, anchor: "end"}
+    };
+
+    const state = {
+      country: "ALL",
+      largeOnly: false,
+      showGuides: true,
+      flipped: true,
+      pinned: null,
+      sortKey: "rank",
+      sortAsc: true,
+      query: ""
+    };
+
+    const svg = document.getElementById("plot");
+    const tooltip = document.getElementById("tooltip");
+    const wrap = document.getElementById("chartWrap");
+    const tbody = document.getElementById("scoreTableBody");
+
+    const fmtUSD = n => "$" + Math.round(n).toLocaleString("en-US");
+    const fmtK = n => n >= 1e6 ? "$" + (n / 1e6).toFixed(2).replace(/\.00$/, "") + "M" : "$" + Math.round(n / 1000) + "k";
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function showTip(d, evt) {
+      const ratio = d.ratio;
+      const tier = ratio < 3.5
+        ? { label: "High value", color: "var(--success)" }
+        : ratio <= 5.5
+          ? { label: "Moderate", color: "var(--warning)" }
+          : { label: "Stretched", color: "var(--error)" };
+
+      const cadLine = d.cur === "CAD"
+        ? `<div class="flex justify-between text-[var(--muted-foreground)]"><span>Local (CREA HPI)</span><span class="font-mono tab-nums">CA$${d.local.toLocaleString("en-US")}</span></div>`
+        : "";
+      const redfinLine = d.redfin
+        ? `<div class="flex justify-between text-[var(--muted-foreground)]"><span>Redfin Median Sale</span><span class="font-mono tab-nums">${fmtUSD(d.redfin)}</span></div>`
+        : "";
+
+      tooltip.innerHTML = `
+        <div class="flex items-baseline justify-between gap-2 mb-1">
+          <span class="font-semibold text-[var(--foreground)] truncate">${d.market}</span>
+          <span class="text-[var(--muted-foreground)] shrink-0">CBRE #${d.rank} · ${d.score.toFixed(1)}</span>
+        </div>
+        <div class="space-y-0.5">
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Avg. Tech Wage</span><span class="font-mono tab-nums font-medium">${fmtUSD(d.wage)}</span></div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Typical Home</span><span class="font-mono tab-nums font-medium">${fmtUSD(d.home)}</span></div>
+          ${cadLine}
+          ${redfinLine}
+          <div class="flex justify-between pt-1 mt-1 border-t border-[var(--card-border)]">
+            <span class="text-[var(--muted-foreground)]">Price / Wage</span>
+            <span class="font-mono tab-nums font-semibold" style="color:${tier.color}">${ratio.toFixed(2)}× (${tier.label})</span>
+          </div>
+          <div class="flex justify-between text-[var(--muted-foreground)]"><span>Tech Workforce</span><span class="font-mono tab-nums">${d.wf.toLocaleString("en-US")}</span></div>
+        </div>
+      `;
+      tooltip.classList.remove("hidden");
+      positionTip(evt);
+    }
+
+    function positionTip(evt) {
+      const rect = wrap.getBoundingClientRect();
+      const tw = tooltip.offsetWidth || 256;
+      const th = tooltip.offsetHeight || 150;
+      let left = (evt.clientX - rect.left) + 14;
+      let top = (evt.clientY - rect.top) - th / 2;
+      if (left + tw > rect.width - 6) left = (evt.clientX - rect.left) - tw - 14;
+      if (left < 6) left = 6;
+      if (top < 6) top = 6;
+      if (top + th > rect.height - 6) top = rect.height - th - 6;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    }
+
+    function hideTip() {
+      if (!state.pinned) tooltip.classList.add("hidden");
+    }
+
+    function getFiltered() {
+      return DATA.filter(d =>
+        (state.country === "ALL" || d.country === state.country) &&
+        (!state.largeOnly || d.size === "Large")
+      );
+    }
+
+    function renderPlot() {
+      svg.innerHTML = "";
+      const W = 920, H = 430;
+      const ml = 68, mr = 22, mt = 18, mb = 46;
+      const pw = W - ml - mr, ph = H - mt - mb;
+
+      const filtered = getFiltered();
+
+      const wageMin = state.country === "Canada" ? 65000 : 60000;
+      const wageMax = state.country === "Canada" ? 95000 : 225000;
+      const homeMin = state.country === "Canada" ? 200000 : 150000;
+      const homeMax = state.country === "Canada" ? 820000 : 1360000;
+
+      const xMin = state.flipped ? homeMin : wageMin;
+      const xMax = state.flipped ? homeMax : wageMax;
+      const yMin = state.flipped ? wageMin : homeMin;
+      const yMax = state.flipped ? wageMax : homeMax;
+
+      const sx = v => ml + (v - xMin) / (xMax - xMin) * pw;
+      const sy = v => mt + ph - (v - yMin) / (yMax - yMin) * ph;
+
+      const xStep = state.flipped
+        ? (state.country === "Canada" ? 100000 : 200000)
+        : (state.country === "Canada" ? 5000 : 25000);
+      const yStep = state.flipped
+        ? (state.country === "Canada" ? 5000 : 25000)
+        : (state.country === "Canada" ? 100000 : 200000);
+
+      for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax; x += xStep) {
+        const gx = sx(x);
+        svg.appendChild(el("line", { x1: gx, y1: mt, x2: gx, y2: mt + ph, stroke: "var(--card-border)", "stroke-width": 1 }));
+        svg.appendChild(el("text", { x: gx, y: mt + ph + 18, "text-anchor": "middle", "font-size": 12, fill: "var(--muted-foreground)" }, fmtK(x)));
+      }
+      for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax; y += yStep) {
+        const gy = sy(y);
+        svg.appendChild(el("line", { x1: ml, y1: gy, x2: ml + pw, y2: gy, stroke: "var(--card-border)", "stroke-width": 1 }));
+        svg.appendChild(el("text", { x: ml - 9, y: gy + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted-foreground)" }, fmtK(y)));
+      }
+
+      if (state.showGuides) {
+        const guides = [
+          { m: 3, label: "3×", color: "var(--success)" },
+          { m: 5, label: "5×", color: "var(--warning)" },
+          { m: 8, label: "8×", color: "var(--error)" }
+        ];
+        for (const g of guides) {
+          // home = m * wage
+          const w1 = Math.max(wageMin, homeMin / g.m);
+          const w2 = Math.min(wageMax, homeMax / g.m);
+          if (w1 < w2) {
+            const p1x = state.flipped ? sx(w1 * g.m) : sx(w1);
+            const p1y = state.flipped ? sy(w1) : sy(w1 * g.m);
+            const p2x = state.flipped ? sx(w2 * g.m) : sx(w2);
+            const p2y = state.flipped ? sy(w2) : sy(w2 * g.m);
+            svg.appendChild(el("line", {
+              x1: p1x, y1: p1y, x2: p2x, y2: p2y,
+              stroke: g.color, "stroke-width": 1.3, "stroke-dasharray": "5,4", opacity: 0.7
+            }));
+            svg.appendChild(el("text", {
+              x: p2x - 4, y: p2y + 14,
+              "text-anchor": "end", "font-size": 12, "font-weight": 600, fill: g.color
+            }, g.label));
+          }
+        }
+      }
+
+      svg.appendChild(el("line", { x1: ml, y1: mt + ph, x2: ml + pw, y2: mt + ph, stroke: "var(--border)", "stroke-width": 1.2 }));
+      svg.appendChild(el("line", { x1: ml, y1: mt, x2: ml, y2: mt + ph, stroke: "var(--border)", "stroke-width": 1.2 }));
+      svg.appendChild(el("text", {
+        x: ml + pw / 2, y: H - 8, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "var(--muted-foreground)"
+      }, state.flipped ? "Typical Home Value (USD)" : "Avg. Tech-Industry Wage (USD)"));
+      svg.appendChild(el("text", {
+        x: 16, y: mt + ph / 2, "text-anchor": "middle", "font-size": 12, "font-weight": 600,
+        fill: "var(--muted-foreground)", transform: `rotate(-90 16 ${mt + ph / 2})`
+      }, state.flipped ? "Avg. Tech-Industry Wage (USD)" : "Typical Home Value (USD)"));
+
+      const sorted = [...filtered].sort((a, b) => b.wf - a.wf);
+      const rScale = wf => 4.5 + Math.sqrt(wf / 394300) * 14;
+      const labelMap = state.flipped ? LABELS_FLIPPED : LABELS_UNFLIPPED;
+
+      for (const d of sorted) {
+        const cx = sx(state.flipped ? d.home : d.wage);
+        const cy = sy(state.flipped ? d.wage : d.home);
+        const r = rScale(d.wf);
+        const fill = d.country === "US" ? "var(--chart-1)" : "var(--chart-2)";
+        const isPinned = state.pinned && state.pinned.market === d.market;
+        const c = el("circle", {
+          cx, cy, r, fill, "fill-opacity": 0.78,
+          stroke: isPinned ? "var(--foreground)" : "var(--card)",
+          "stroke-width": isPinned ? 2.2 : 1.1,
+          class: "bubble" + (isPinned ? " active" : "")
+        });
+        c.addEventListener("mouseenter", e => { if (!state.pinned) showTip(d, e); });
+        c.addEventListener("mousemove", e => { if (!state.pinned) positionTip(e); });
+        c.addEventListener("mouseleave", hideTip);
+        c.addEventListener("click", e => {
+          e.stopPropagation();
+          if (state.pinned && state.pinned.market === d.market) {
+            state.pinned = null;
+            tooltip.classList.add("hidden");
+          } else {
+            state.pinned = d;
+            showTip(d, e);
+          }
+          renderPlot();
+        });
+        svg.appendChild(c);
+
+        if (labelMap[d.market] || state.country === "Canada") {
+          const cfg = labelMap[d.market] || { dx: 9, dy: 4, anchor: "start" };
+          const labelTxt = d.market === "Los Angeles-Orange Co." ? "Los Angeles-OC" : d.market;
+          svg.appendChild(el("text", {
+            x: cx + cfg.dx, y: cy + cfg.dy,
+            "text-anchor": cfg.anchor, "font-size": 11.5, "font-weight": 500,
+            fill: "var(--foreground)", "pointer-events": "none"
+          }, labelTxt));
+        }
+      }
+    }
+
+    function renderTable() {
+      const q = state.query.trim().toLowerCase();
+      let rows = getFiltered().filter(d => !q || d.market.toLowerCase().includes(q) || d.country.toLowerCase().includes(q));
+      const key = state.sortKey;
+      const dir = state.sortAsc ? 1 : -1;
+      rows.sort((a, b) => {
+        const av = a[key], bv = b[key];
+        if (typeof av === "string") return av.localeCompare(bv) * dir;
+        return (av - bv) * dir;
+      });
+      tbody.innerHTML = rows.map(d => {
+        const badgeColor = d.country === "US" ? "var(--chart-1)" : "var(--chart-2)";
+        const ratioColor = d.ratio < 3.5 ? "var(--success)" : d.ratio <= 5.5 ? "var(--warning)" : "var(--error)";
+        const gSign = d.growth > 0 ? "+" : "";
+        return `
+          <tr class="hover:bg-[var(--content)]/60 transition-colors">
+            <td class="py-1.5 pr-2 text-[var(--muted-foreground)]">${d.rank}</td>
+            <td class="py-1.5 pr-3 font-medium text-[var(--foreground)]">${d.market}</td>
+            <td class="py-1.5 pr-3">
+              <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                <span class="w-2 h-2 rounded-full inline-block" style="background:${badgeColor}"></span>${d.country}
+              </span>
+            </td>
+            <td class="py-1.5 pr-3 text-right font-semibold text-[var(--foreground)]">${d.score.toFixed(2)}</td>
+            <td class="py-1.5 pr-3 text-right">${fmtUSD(d.wage)}</td>
+            <td class="py-1.5 pr-3 text-right">${fmtUSD(d.home)}</td>
+            <td class="py-1.5 pr-3 text-right font-semibold" style="color:${ratioColor}">${d.ratio.toFixed(2)}×</td>
+            <td class="py-1.5 pr-3 text-right text-[var(--muted-foreground)]">${d.wf.toLocaleString("en-US")}</td>
+            <td class="py-1.5 text-right text-[var(--muted-foreground)]">${gSign}${d.growth.toFixed(1)}%</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderPlot();
+      renderTable();
+    }
+
+    document.querySelectorAll("[data-country]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.country = btn.dataset.country;
+        state.pinned = null;
+        tooltip.classList.add("hidden");
+        document.querySelectorAll("[data-country]").forEach(b => b.dataset.active = (b === btn));
+        renderAll();
+      });
+    });
+
+    const flipBtn = document.getElementById("flipAxesBtn");
+    flipBtn.addEventListener("click", () => {
+      state.flipped = !state.flipped;
+      flipBtn.dataset.active = String(state.flipped);
+      renderPlot();
+    });
+
+    document.getElementById("largeOnly").addEventListener("change", e => {
+      state.largeOnly = e.target.checked;
+      state.pinned = null;
+      tooltip.classList.add("hidden");
+      renderAll();
+    });
+
+    document.getElementById("showGuides").addEventListener("change", e => {
+      state.showGuides = e.target.checked;
+      renderPlot();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.query = e.target.value;
+      renderTable();
+    });
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (state.sortKey === k) {
+          state.sortAsc = !state.sortAsc;
+        } else {
+          state.sortKey = k;
+          state.sortAsc = (k === "rank" || k === "market" || k === "country");
+        }
+        renderTable();
+      });
+    });
+
+    document.addEventListener("click", () => {
+      if (state.pinned) {
+        state.pinned = null;
+        tooltip.classList.add("hidden");
+        renderPlot();
+      }
+    });
+
+    renderAll();
+  </script>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("themeToggle");
+      const saved = localStorage.getItem("na-tech-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      function apply(dark) {
+        root.classList.toggle("dark", dark);
+        if (btn) btn.textContent = dark ? "☀ Light" : "☾ Dark";
+      }
+      apply(saved ? saved === "dark" : prefersDark);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          const next = !root.classList.contains("dark");
+          localStorage.setItem("na-tech-theme", next ? "dark" : "light");
+          apply(next);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
