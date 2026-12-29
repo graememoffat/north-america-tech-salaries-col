@@ -78,9 +78,9 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
     ml, mr, mt, mb = 85, 35, 62, 68
     pw, ph = w - ml - mr, h - mt - mb
 
-    # Flipped axes: Typical Home Value on X, Avg. Tech-Industry Wage on Y
-    x_min, x_max = 150000, 1350000
-    y_min, y_max = 60000, 225000
+    # Default axes: Avg. Tech-Industry Wage on X, Typical Home Value on Y
+    x_min, x_max = 60000, 225000
+    y_min, y_max = 150000, 1350000
 
     def sx(val: float) -> float:
         return ml + (val - x_min) / (x_max - x_min) * pw
@@ -94,32 +94,32 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
         f'<text x="{ml}" y="28" font-size="18" font-weight="700" fill="#0f172a">'
         "Tech Salaries vs. Home Prices, North American Metros (2026)</text>",
         f'<text x="{ml}" y="47" font-size="12" fill="#475569">'
-        "Typical Home Value (Zillow ZHVI &amp; CREA MLS HPI, Nov 2026, USD) vs. Tech-Industry Avg. Wage (CBRE Scoring Tech Talent 2026)</text>",
+        "Tech-Industry Avg. Wage (CBRE Scoring Tech Talent 2026, USD) vs. Typical Home Value (Zillow ZHVI &amp; CREA MLS HPI, Nov 2026, USD)</text>",
     ]
 
     # Gridlines
-    for xtick in range(200000, 1300001, 200000):
+    for xtick in range(75000, 225001, 25000):
         gx = sx(xtick)
         parts.append(f'<line x1="{gx:.1f}" y1="{mt}" x2="{gx:.1f}" y2="{mt+ph}" stroke="#e2e8f0" stroke-width="1"/>')
-        lbl = f"${xtick/1e6:.1f}M" if xtick >= 1000000 else f"${xtick//1000}k"
         parts.append(
-            f'<text x="{gx:.1f}" y="{mt+ph+20}" text-anchor="middle" font-size="11" fill="#475569">{lbl}</text>'
+            f'<text x="{gx:.1f}" y="{mt+ph+20}" text-anchor="middle" font-size="11" fill="#475569">${xtick//1000}k</text>'
         )
-    for ytick in range(75000, 225001, 25000):
+    for ytick in range(200000, 1300001, 200000):
         gy = sy(ytick)
         parts.append(f'<line x1="{ml}" y1="{gy:.1f}" x2="{ml+pw}" y2="{gy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
-        parts.append(f'<text x="{ml-10}" y="{gy+4:.1f}" text-anchor="end" font-size="11" fill="#475569">${ytick//1000}k</text>')
+        lbl = f"${ytick/1e6:.1f}M" if ytick >= 1000000 else f"${ytick//1000}k"
+        parts.append(f'<text x="{ml-10}" y="{gy+4:.1f}" text-anchor="end" font-size="11" fill="#475569">{lbl}</text>')
 
     # Ratio iso-lines (home = mult * wage -> 3x, 5x, 8x)
     for mult, label, color in [(3, "3x", "#10b981"), (5, "5x", "#f59e0b"), (8, "8x", "#ef4444")]:
-        w1 = max(y_min, x_min / mult)
-        w2 = min(y_max, x_max / mult)
-        if w1 < w2:
+        x1 = max(x_min, y_min / mult)
+        x2 = min(x_max, y_max / mult)
+        if x1 < x2:
             parts.append(
-                f'<line x1="{sx(w1*mult):.1f}" y1="{sy(w1):.1f}" x2="{sx(w2*mult):.1f}" y2="{sy(w2):.1f}" '
+                f'<line x1="{sx(x1):.1f}" y1="{sy(x1*mult):.1f}" x2="{sx(x2):.1f}" y2="{sy(x2*mult):.1f}" '
                 f'stroke="{color}" stroke-width="1.3" stroke-dasharray="5,4" opacity="0.65"/>'
             )
-            lx, ly = sx(w2 * mult) - 6, sy(w2) + 15
+            lx, ly = sx(x2) - 4, sy(x2 * mult) + 14
             parts.append(
                 f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="end" font-size="11" font-weight="600" fill="{color}">'
                 f"{label} wage</text>"
@@ -130,58 +130,58 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
     parts.append(f'<line x1="{ml}" y1="{mt}" x2="{ml}" y2="{mt+ph}" stroke="#94a3b8" stroke-width="1.2"/>')
     parts.append(
         f'<text x="{ml + pw/2:.1f}" y="{h-18}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">'
-        "Typical Home Value (USD, Nov 2026)</text>"
+        "Average Annual Tech-Industry Wage (USD, CBRE 2026)</text>"
     )
     parts.append(
         f'<text x="22" y="{mt + ph/2:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b" '
-        f'transform="rotate(-90 22 {mt + ph/2:.1f})">Average Annual Tech-Industry Wage (USD, CBRE 2026)</text>'
+        f'transform="rotate(-90 22 {mt + ph/2:.1f})">Typical Home Value (USD, Nov 2026)</text>'
     )
 
     label_offsets = {
-        "SF Bay Area": (-15, 4, "end"),
-        "Seattle": (13, 4, "start"),
-        "Boston": (11, -8, "start"),
-        "Austin": (-11, -9, "end"),
+        "SF Bay Area": (-12, -14, "end"),
+        "Seattle": (0, -14, "middle"),
+        "Boston": (10, 4, "start"),
+        "Austin": (10, 4, "start"),
         "San Diego": (10, 4, "start"),
-        "New York Metro": (14, 4, "start"),
-        "Washington, D.C.": (-12, -8, "end"),
-        "Los Angeles-Orange Co.": (12, 4, "start"),
-        "Toronto": (0, 21, "middle"),
-        "Vancouver": (11, 4, "start"),
-        "Montreal": (0, 18, "middle"),
-        "Waterloo Region": (9, -8, "start"),
-        "Calgary": (9, 13, "start"),
-        "Edmonton": (-8, 13, "end"),
-        "Pittsburgh": (-9, -6, "end"),
-        "Dallas-Ft. Worth": (-12, 12, "end"),
-        "Denver": (10, -6, "start"),
-        "Detroit": (-8, 4, "end"),
-        "Inland Empire": (9, 12, "start"),
-        "Baltimore": (-10, -6, "end"),
+        "New York Metro": (-12, -8, "end"),
+        "Washington, D.C.": (10, -6, "start"),
+        "Los Angeles-Orange Co.": (-10, -8, "end"),
+        "Toronto": (-12, 4, "end"),
+        "Vancouver": (10, 4, "start"),
+        "Montreal": (-10, 4, "end"),
+        "Waterloo Region": (10, 4, "start"),
+        "Calgary": (-10, -8, "end"),
+        "Edmonton": (-8, 14, "end"),
+        "Pittsburgh": (9, 4, "start"),
+        "Dallas-Ft. Worth": (10, 12, "start"),
+        "Denver": (-10, -6, "end"),
+        "Detroit": (8, 12, "start"),
+        "Inland Empire": (8, -6, "start"),
+        "Baltimore": (9, -6, "start"),
     }
 
     for r in sorted(rows, key=lambda d: d["workforce"], reverse=True):
-        cx, cy = sx(r["home"]), sy(r["wage"])
+        cx, cy = sx(r["wage"]), sy(r["home"])
         rad = max(4.5, min(12.5, math.sqrt(r["workforce"] / 2600)))
         fill = "#2563eb" if r["country"] == "US" else "#e11d48"
         parts.append(
             f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rad:.1f}" fill="{fill}" fill-opacity="0.72" '
             f'stroke="#ffffff" stroke-width="1.2">'
-            f'<title>{r["market"]} (#{r["rank"]}): Home ${r["home"]:,.0f} | Wage ${r["wage"]:,.0f} ({r["ratio"]:.1f}x)</title>'
+            f'<title>{r["market"]} (#{r["rank"]}): Wage ${r["wage"]:,.0f} | Home ${r["home"]:,.0f} ({r["ratio"]:.1f}x)</title>'
             "</circle>"
         )
 
     for r in rows:
         if r["market"] in label_offsets:
             dx, dy, anchor = label_offsets[r["market"]]
-            cx, cy = sx(r["home"]), sy(r["wage"])
+            cx, cy = sx(r["wage"]), sy(r["home"])
             parts.append(
                 f'<text x="{cx+dx:.1f}" y="{cy+dy:.1f}" text-anchor="{anchor}" font-size="11" '
                 f'font-weight="600" fill="#1e293b">{r["market"]}</text>'
             )
 
-    # Legend (upper-left quadrant is open in flipped orientation)
-    lx, ly = ml + 16, mt + 20
+    # Legend
+    lx, ly = ml + 14, mt + 18
     parts.append(f'<circle cx="{lx}" cy="{ly}" r="5" fill="#2563eb" fill-opacity="0.8"/>')
     parts.append(f'<text x="{lx+10}" y="{ly+4}" font-size="11" fill="#334155">U.S. Metros (42) — Zillow ZHVI</text>')
     parts.append(f'<circle cx="{lx}" cy="{ly+18}" r="5" fill="#e11d48" fill-opacity="0.8"/>')

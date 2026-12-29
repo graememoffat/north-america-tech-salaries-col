@@ -114,7 +114,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="Canada" data-active="false">Canada (8)</button>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
-          <button id="flipAxesBtn" type="button" class="btn-seg px-2.5 py-1 rounded-md font-medium" data-active="true" title="Swap Home Value and Tech Wage axes">
+          <button id="flipAxesBtn" type="button" class="btn-seg px-2.5 py-1 rounded-md font-medium" data-active="false" title="Swap Home Value and Tech Wage axes">
             ⇄ Flip Axes
           </button>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -222,7 +222,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       country: "ALL",
       largeOnly: false,
       showGuides: true,
-      flipped: true,
+      flipped: false,
       pinned: null,
       sortKey: "rank",
       sortAsc: true,

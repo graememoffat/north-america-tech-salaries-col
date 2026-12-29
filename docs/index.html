@@ -163,12 +163,12 @@
 
         <!-- Secondary View Controls -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="flipAxesBtn" class="px-2.5 py-1 rounded-md border font-medium transition-colors pill-active" title="Swap Home Value and Tech Wage axes (Shortcut: F)">
+          <button id="flipAxesBtn" class="px-2.5 py-1 rounded-md border font-medium transition-colors pill-idle" title="Swap Home Value and Tech Wage axes (Shortcut: F)">
             ⇄ Flip Axes
           </button>
           <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden">
-            <button id="scaleLinear" class="px-2.5 py-1 font-medium transition-colors pill-active border-0">Linear X</button>
-            <button id="scaleLog" class="px-2.5 py-1 font-medium transition-colors pill-idle border-0">Log X</button>
+            <button id="scaleLinear" class="px-2.5 py-1 font-medium transition-colors pill-active border-0">Linear Y</button>
+            <button id="scaleLog" class="px-2.5 py-1 font-medium transition-colors pill-idle border-0">Log Y</button>
           </div>
           <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden">
             <button data-trail="pinned" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-active border-0">Pinned Trails</button>
@@ -357,8 +357,8 @@
       nominal: {
         short: "Nominal USD",
         wageTitle: "Avg. Tech-Industry Wage (Nominal USD, FX)",
-        homeTitleLin: "Typical Home Value (Nominal USD, Market FX)",
-        homeTitleLog: "Typical Home Value (Nominal USD, Log Scale)",
+        homeTitleLin: "Typical Home Value (Nominal USD, FX)",
+        homeTitleLog: "Typical Home Value (Nominal USD, Log)",
         inspWageHdr: "Nom. Wage",
         inspHomeHdr: "Nom. Home",
         inspRatioHdr: "Price / Wage",
@@ -368,8 +368,8 @@
       real_ppp: {
         short: "Real 2026 Int'l $",
         wageTitle: "Real Tech-Industry Wage (2026 Int'l $, PPP)",
-        homeTitleLin: "Real Typical Home Value (Constant 2026 Int'l $, PPP)",
-        homeTitleLog: "Real Typical Home Value (Constant 2026 Int'l $, Log Scale)",
+        homeTitleLin: "Real Typical Home Value (2026 Int'l $, PPP)",
+        homeTitleLog: "Real Typical Home Value (2026 Int'l $, Log)",
         inspWageHdr: "Real PPP Wage",
         inspHomeHdr: "Real PPP Home",
         inspRatioHdr: "Price / Wage",
@@ -379,8 +379,8 @@
       ex_housing_rpp: {
         short: "Ex-Housing Regional PPP",
         wageTitle: "Ex-Housing Local Tech Wage (2026 Int'l $)",
-        homeTitleLin: "Real Typical Home Value (Constant 2026 Int'l $, Unadjusted)",
-        homeTitleLog: "Real Typical Home Value (Constant 2026 Int'l $, Log Scale)",
+        homeTitleLin: "Real Typical Home Value (2026 Int'l $, Unadj.)",
+        homeTitleLog: "Real Typical Home Value (2026 Int'l $, Log)",
         inspWageHdr: "Ex-H. PPP Wage",
         inspHomeHdr: "Real PPP Home",
         inspRatioHdr: "Ex-H. Multiple",
@@ -413,11 +413,11 @@
       t: 2011.0,
       playing: true,
       speed: 1,
-      flipped: true,
+      flipped: false,
       flipMorphStart: null,
-      flipMorphFrom: 1,
+      flipMorphFrom: 0,
       flipMorphDur: 380,
-      flipBlend: 1,
+      flipBlend: 0,
       basis: "real_ppp",
       prevBasis: "real_ppp",
       basisMorphStart: null,
