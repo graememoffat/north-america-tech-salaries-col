@@ -328,10 +328,17 @@ __PAGES_NAV__
       "US Heartland": "var(--chart-4)",
     };
 
-    const COMPARE_PALETTE = [
-      "#2563eb", "#dc2626", "#059669", "#d97706",
+    const REGION_HEX = {
+      "US Coastal": "#2563eb",
+      "US Sunbelt": "#d97706",
+      "Canada": "#dc2626",
+      "US Heartland": "#059669",
+    };
+
+    const EXTRA_PALETTE = [
       "#7c3aed", "#0891b2", "#db2777", "#4f46e5",
-      "#0d9488", "#ea580c"
+      "#0d9488", "#ea580c", "#9333ea", "#0284c7",
+      "#be123c", "#65a30d"
     ];
 
     const DEFAULT_PREVIEW = ["Silicon Valley (San Jose)", "Toronto", "Vancouver"];
@@ -1006,9 +1013,16 @@ __PAGES_NAV__
         return;
       }
 
-      // Build series data & colors for each selected city
-      const series = markets.map((m, idx) => {
-        const color = COMPARE_PALETTE[idx % COMPARE_PALETTE.length];
+      // Build series data & region-matched colors for each selected city
+      const usedColors = new Set();
+      let extraIdx = 0;
+      const series = markets.map((m) => {
+        let color = REGION_HEX[m.region];
+        if (!color || usedColors.has(color)) {
+          color = EXTRA_PALETTE[extraIdx % EXTRA_PALETTE.length];
+          extraIdx++;
+        }
+        usedColors.add(color);
         const pts = m.data.map((d) => {
           const bp = blendedPoint(d);
           return {
