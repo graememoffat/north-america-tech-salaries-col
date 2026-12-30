@@ -156,6 +156,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <span>CBRE Scoring Tech Talent 2026 · Housing Nov 2026</span>
       </div>
+      <p id="condoFeeNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug">
+        Note: Condo/apartment values reflect purchase price only and exclude monthly HOA/strata fees (which reduce mortgage borrowing capacity, though they partially bundle exterior maintenance and insurance that detached owners pay separately).
+      </p>
     </div>
 
     <!-- Top 50 CBRE 2026 Scorecard Table -->
@@ -328,6 +331,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById("legendCA").textContent = isCondo
         ? "Canada (CREA Apartment HPI, 1.421 FX)"
         : "Canada (CREA Single-Family HPI, 1.421 FX)";
+      document.getElementById("condoFeeNote").classList.toggle("hidden", !isCondo);
     }
 
     function renderPlot() {

@@ -279,7 +279,7 @@ __PAGES_NAV__
         <div class="space-y-1">
           <div class="font-semibold text-[var(--foreground)]">Home Prices (Detached &amp; Condo / Apt)</div>
           <p>
-            U.S. metros use official monthly <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Zillow Home Value Index (ZHVI)</a> Single-Family Residence (SFR) and Condo/Co-op time series (2011–Nov 2026). Canadian metros use official monthly <a href="https://www.crea.ca/housing-market-stats/mls-home-price-index/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CREA MLS® Home Price Index (HPI)</a> Single-Family Benchmark (1- &amp; 2-storey houses) and Apartment Benchmark series (Dec 2026 release, 2011–Nov 2026).
+            U.S. metros use official monthly <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Zillow Home Value Index (ZHVI)</a> Single-Family Residence (SFR) and Condo/Co-op time series (2011–Nov 2026). Canadian metros use official monthly <a href="https://www.crea.ca/housing-market-stats/mls-home-price-index/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CREA MLS® Home Price Index (HPI)</a> Single-Family Benchmark (1- &amp; 2-storey houses) and Apartment Benchmark series (Dec 2026 release, 2011–Nov 2026). Condo/apartment series reflect purchase price only and exclude monthly HOA/strata fees (which reduce mortgage borrowing capacity, though they partially bundle exterior maintenance and insurance that detached owners pay separately).
           </p>
         </div>
         <div class="space-y-1">
@@ -351,9 +351,9 @@ __PAGES_NAV__
       linTicks: [0, 400000, 800000, 1200000, 1600000, 2000000],
       logTicks: [100000, 150000, 250000, 400000, 650000, 1000000, 1500000, 2000000],
       rays: [
-        { k: 3,  label: "3× Affordable" },
-        { k: 5,  label: "5× Stretched" },
-        { k: 8,  label: "8× Severely Priced" },
+        { k: 3,  label: "3×" },
+        { k: 5,  label: "5×" },
+        { k: 8,  label: "8×" },
         { k: 10, label: "10×" },
       ],
     };
@@ -814,7 +814,10 @@ __PAGES_NAV__
     function updateHeaderCopy() {
       const meta = BASIS_META[state.basis];
       const hm = HOME_META[state.homeType];
-      document.getElementById("basisExplain").textContent = meta.explain;
+      const condoCaveat = state.homeType === "condo"
+        ? " · Note: Condo/apartment prices reflect purchase price only and exclude monthly HOA/strata fees."
+        : "";
+      document.getElementById("basisExplain").textContent = meta.explain + condoCaveat;
       document.getElementById("tblWageHdr").textContent = meta.tblWageHdr;
       document.getElementById("tblHomeHdr").textContent = hm.label;
       document.getElementById("tblRatioHdr").textContent = meta.tblRatioHdr;
