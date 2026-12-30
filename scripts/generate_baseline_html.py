@@ -337,16 +337,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const pw = W - ml - mr, ph = H - mt - mb;
 
       const filtered = getFiltered();
-      const isCondo = state.homeType === "condo";
 
       const wageMin = state.country === "Canada" ? 65000 : 60000;
       const wageMax = state.country === "Canada" ? 95000 : 225000;
-      const homeMin = isCondo
-        ? 100000
-        : (state.country === "Canada" ? 250000 : 150000);
-      const homeMax = isCondo
-        ? (state.country === "Canada" ? 540000 : 820000)
-        : (state.country === "Canada" ? 1350000 : 1480000);
+      const homeMin = 100000;
+      const homeMax = state.country === "Canada" ? 1350000 : 1480000;
 
       const xMin = state.flipped ? homeMin : wageMin;
       const xMax = state.flipped ? homeMax : wageMax;
@@ -356,7 +351,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const sx = v => ml + (v - xMin) / (xMax - xMin) * pw;
       const sy = v => mt + ph - (v - yMin) / (yMax - yMin) * ph;
 
-      const homeStep = isCondo ? 100000 : 200000;
+      const homeStep = 200000;
       const wageStep = state.country === "Canada" ? 5000 : 25000;
       const xStep = state.flipped ? homeStep : wageStep;
       const yStep = state.flipped ? wageStep : homeStep;
@@ -373,18 +368,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
 
       if (state.showGuides) {
-        const guides = isCondo
-          ? [
-              { m: 2, label: "2×", color: "var(--success)" },
-              { m: 3, label: "3×", color: "var(--success)" },
-              { m: 5, label: "5×", color: "var(--warning)" },
-              { m: 8, label: "8×", color: "var(--error)" }
-            ]
-          : [
-              { m: 3, label: "3×", color: "var(--success)" },
-              { m: 5, label: "5×", color: "var(--warning)" },
-              { m: 8, label: "8×", color: "var(--error)" }
-            ];
+        const guides = [
+          { m: 3, label: "3×", color: "var(--success)" },
+          { m: 5, label: "5×", color: "var(--warning)" },
+          { m: 8, label: "8×", color: "var(--error)" }
+        ];
         for (const g of guides) {
           const w1 = Math.max(wageMin, homeMin / g.m);
           const w2 = Math.min(wageMax, homeMax / g.m);
