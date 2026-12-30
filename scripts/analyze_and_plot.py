@@ -78,9 +78,9 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
     ml, mr, mt, mb = 85, 35, 62, 68
     pw, ph = w - ml - mr, h - mt - mb
 
-    # Default axes: Avg. Tech-Industry Wage on X, Typical Home Value on Y
+    # Default axes: Avg. Tech-Industry Wage on X, Detached Home Price on Y
     x_min, x_max = 60000, 225000
-    y_min, y_max = 150000, 1350000
+    y_min, y_max = 150000, 1480000
 
     def sx(val: float) -> float:
         return ml + (val - x_min) / (x_max - x_min) * pw
@@ -92,9 +92,9 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
         f'style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; background:#ffffff;">',
         f'<text x="{ml}" y="28" font-size="18" font-weight="700" fill="#0f172a">'
-        "Tech Salaries vs. Home Prices, North American Metros (2026)</text>",
+        "Tech Salaries vs. Detached Home Prices, North American Metros (2026)</text>",
         f'<text x="{ml}" y="47" font-size="12" fill="#475569">'
-        "Tech-Industry Avg. Wage (CBRE Scoring Tech Talent 2026, USD) vs. Typical Home Value (Zillow ZHVI &amp; CREA MLS HPI, Nov 2026, USD)</text>",
+        "Tech-Industry Avg. Wage (CBRE Scoring Tech Talent 2026, USD) vs. Detached Home Price (Zillow ZHVI SFR &amp; CREA MLS HPI Single-Family, Nov 2026, USD)</text>",
     ]
 
     # Gridlines
@@ -104,7 +104,7 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
         parts.append(
             f'<text x="{gx:.1f}" y="{mt+ph+20}" text-anchor="middle" font-size="11" fill="#475569">${xtick//1000}k</text>'
         )
-    for ytick in range(200000, 1300001, 200000):
+    for ytick in range(200000, 1400001, 200000):
         gy = sy(ytick)
         parts.append(f'<line x1="{ml}" y1="{gy:.1f}" x2="{ml+pw}" y2="{gy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         lbl = f"${ytick/1e6:.1f}M" if ytick >= 1000000 else f"${ytick//1000}k"
@@ -134,11 +134,11 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
     )
     parts.append(
         f'<text x="22" y="{mt + ph/2:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b" '
-        f'transform="rotate(-90 22 {mt + ph/2:.1f})">Typical Home Value (USD, Nov 2026)</text>'
+        f'transform="rotate(-90 22 {mt + ph/2:.1f})">Detached Home Price (USD, Nov 2026)</text>'
     )
 
     label_offsets = {
-        "SF Bay Area": (-12, -14, "end"),
+        "SF Bay Area": (-14, 4, "end"),
         "Seattle": (0, -14, "middle"),
         "Boston": (10, 4, "start"),
         "Austin": (10, 4, "start"),
@@ -167,7 +167,7 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
         parts.append(
             f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rad:.1f}" fill="{fill}" fill-opacity="0.72" '
             f'stroke="#ffffff" stroke-width="1.2">'
-            f'<title>{r["market"]} (#{r["rank"]}): Wage ${r["wage"]:,.0f} | Home ${r["home"]:,.0f} ({r["ratio"]:.1f}x)</title>'
+            f'<title>{r["market"]} (#{r["rank"]}): Wage ${r["wage"]:,.0f} | Detached Home ${r["home"]:,.0f} ({r["ratio"]:.1f}x)</title>'
             "</circle>"
         )
 
@@ -183,9 +183,9 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
     # Legend
     lx, ly = ml + 14, mt + 18
     parts.append(f'<circle cx="{lx}" cy="{ly}" r="5" fill="#2563eb" fill-opacity="0.8"/>')
-    parts.append(f'<text x="{lx+10}" y="{ly+4}" font-size="11" fill="#334155">U.S. Metros (42) — Zillow ZHVI</text>')
+    parts.append(f'<text x="{lx+10}" y="{ly+4}" font-size="11" fill="#334155">U.S. Metros (42) — Zillow ZHVI Single-Family</text>')
     parts.append(f'<circle cx="{lx}" cy="{ly+18}" r="5" fill="#e11d48" fill-opacity="0.8"/>')
-    parts.append(f'<text x="{lx+10}" y="{ly+22}" font-size="11" fill="#334155">Canadian Metros (8) — CREA MLS HPI (1.421 CAD/USD)</text>')
+    parts.append(f'<text x="{lx+10}" y="{ly+22}" font-size="11" fill="#334155">Canadian Metros (8) — CREA MLS HPI Single-Family (1.421 CAD/USD)</text>')
     parts.append(f'<text x="{lx-5}" y="{ly+38}" font-size="10.5" fill="#64748b">Bubble size scaled to 2025 tech workforce</text>')
 
     parts.append("</svg>")

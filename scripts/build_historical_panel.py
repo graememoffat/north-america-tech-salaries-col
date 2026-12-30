@@ -211,102 +211,137 @@ US_EMP_NAT = {
     2015: 3987056,
 }
 
-# Verified housing index / local price series (2011-2026)
-# U.S. metros: S&P Case-Shiller (Sep) or FHFA HPI (Q3/Sep), indexed to Nov 2026 Zillow ZHVI
-# Canadian metros: Official local board series (CAD), indexed to Nov 2026 CREA MLS HPI Composite
-HOUSING_INDEX = {
+# Direct verified 2011-2026 housing series in local currency (USD for U.S., CAD for Canada):
+# - U.S. (16): Zillow Research ZHVI Single-Family Residence (SFR) & ZHVI Condo/Co-op
+#   (annual averages 2011-2025 + Nov 2026 anchor).
+# - Canada (5): CREA MLS HPI Single-Family Benchmark & Apartment Benchmark (NSA, Dec 2026 release,
+#   annual averages 2011-2025 + Nov 2026 anchor).
+HOUSING_SERIES = {
     "Silicon Valley (San Jose)": {
-        "source": "FHFA HPI San Jose-Sunnyvale-Santa Clara (ATNHPIUS41940Q, Q3) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [236.56, 245.61, 285.90, 315.77, 349.08, 373.47, 389.36, 430.11, 418.90, 416.84, 445.87, 510.98, 534.02, 559.86, 557.42, 545.46],
+        "source_detached": "Zillow ZHVI Single-Family Residence (San Jose, CA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (San Jose, CA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [507584, 539827, 660266, 747941, 855420, 913680, 941414, 1160230, 1161138, 1181099, 1352116, 1554882, 1482001, 1627007, 1666020, 1656392],
+        "condo": [298220, 312553, 403725, 467648, 536098, 591933, 612846, 750486, 753689, 740161, 777636, 835142, 805275, 839712, 816826, 762563],
     },
     "San Francisco": {
-        "source": "S&P Case-Shiller SF 5-County MSA (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [131.01, 141.23, 178.20, 193.52, 215.62, 228.28, 244.82, 268.93, 267.02, 284.24, 340.75, 348.74, 351.10, 357.90, 354.79, 367.95],
+        "source_detached": "Zillow ZHVI Single-Family Residence (San Francisco, CA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (San Francisco, CA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [454619, 454874, 549746, 631179, 716467, 786903, 836405, 929404, 934258, 966968, 1109078, 1234060, 1150580, 1192352, 1179796, 1209094],
+        "condo": [336516, 334474, 416115, 491694, 557730, 619878, 650002, 708504, 727046, 725137, 752303, 794958, 744268, 741475, 714170, 708250],
     },
     "Seattle": {
-        "source": "S&P Case-Shiller Seattle (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [135.59, 142.09, 160.87, 170.31, 184.26, 204.55, 230.93, 250.25, 254.59, 280.54, 345.82, 367.37, 374.03, 393.31, 391.20, 383.85],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Seattle, WA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Seattle, WA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [286560, 266855, 293802, 321778, 351064, 394393, 442408, 494351, 505228, 542584, 645757, 743789, 714345, 750446, 760567, 734549],
+        "condo": [193525, 169787, 186650, 211091, 235397, 274032, 320103, 369226, 370170, 381951, 420149, 480244, 464682, 469914, 458813, 422748],
     },
     "New York Metro": {
-        "source": "S&P Case-Shiller NY (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [166.95, 163.35, 170.35, 174.84, 179.34, 183.78, 193.46, 199.45, 201.48, 211.70, 246.48, 274.22, 292.47, 315.45, 332.57, 351.78],
+        "source_detached": "Zillow ZHVI Single-Family Residence (New York, NY, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (New York, NY, annual avg 2011-2025 & Nov 2026)",
+        "detached": [376670, 366454, 374407, 392919, 405718, 423760, 444212, 465045, 485442, 506842, 562043, 613377, 633515, 678722, 708396, 749479],
+        "condo": [368561, 369239, 385386, 413799, 431476, 455887, 487327, 524216, 526064, 525301, 535931, 556520, 528200, 540534, 561821, 578151],
     },
     "Boston": {
-        "source": "S&P Case-Shiller Boston (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [151.61, 154.63, 166.52, 174.17, 182.46, 190.54, 204.58, 214.98, 222.62, 240.05, 280.52, 305.31, 321.50, 335.94, 349.70, 358.21],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Boston, MA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Boston, MA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [335029, 331007, 352276, 376182, 396509, 422694, 451169, 479976, 492263, 518027, 589633, 647397, 670575, 721688, 738953, 755073],
+        "condo": [266984, 266981, 288658, 314102, 337216, 365332, 393766, 422325, 433722, 448351, 479793, 517636, 528992, 557616, 569883, 570031],
     },
     "Washington, D.C.": {
-        "source": "S&P Case-Shiller DC (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [186.32, 191.84, 205.25, 209.14, 211.81, 215.50, 221.63, 227.78, 233.82, 250.04, 282.44, 300.96, 314.41, 330.95, 333.07, 338.71],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Washington, DC, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Washington, DC, annual avg 2011-2025 & Nov 2026)",
+        "detached": [330023, 336989, 363850, 385311, 393527, 402879, 416317, 431379, 445393, 468367, 523882, 565149, 571924, 596437, 608539, 606798],
+        "condo": [227630, 227093, 243690, 255928, 257097, 258779, 264621, 273080, 284355, 301056, 318949, 332229, 339668, 350817, 354010, 342947],
     },
     "Los Angeles-Orange Co.": {
-        "source": "S&P Case-Shiller LA (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [165.73, 172.71, 210.77, 222.78, 237.29, 251.46, 267.15, 282.08, 286.97, 309.22, 366.22, 398.99, 420.48, 440.14, 441.77, 446.20],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Los Angeles, CA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Los Angeles, CA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [395752, 387288, 446085, 499699, 524700, 543748, 592053, 652979, 669022, 705338, 807143, 918013, 917845, 981865, 994803, 1005316],
+        "condo": [288469, 275253, 323669, 370809, 389233, 407615, 443189, 489685, 499266, 514890, 570816, 649911, 649417, 679908, 675535, 653052],
     },
     "San Diego": {
-        "source": "FHFA HPI San Diego (Q3) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [213.30, 215.92, 248.04, 266.94, 283.02, 301.06, 323.14, 340.50, 349.53, 366.34, 433.62, 504.77, 525.85, 554.84, 563.44, 575.32],
+        "source_detached": "Zillow ZHVI Single-Family Residence (San Diego, CA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (San Diego, CA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [365924, 364184, 419433, 467754, 501827, 539239, 578152, 613439, 619423, 655720, 778501, 913312, 918073, 998080, 994366, 991559],
+        "condo": [232171, 225954, 270629, 311669, 332306, 360513, 392676, 424806, 446183, 455719, 507590, 612645, 619809, 656310, 637665, 608942],
     },
     "Austin": {
-        "source": "FHFA HPI Austin (Q3) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [191.47, 198.10, 216.26, 241.58, 265.42, 286.65, 305.06, 322.76, 342.55, 364.08, 484.43, 567.41, 514.64, 506.61, 504.35, 493.20],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Austin, TX, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Austin, TX, annual avg 2011-2025 & Nov 2026)",
+        "detached": [190154, 193828, 210997, 234630, 259220, 278939, 293031, 303192, 312411, 337190, 442202, 533589, 482940, 461089, 437818, 411533],
+        "condo": [184330, 188030, 206101, 227591, 248193, 264857, 276388, 285329, 289442, 305439, 372196, 448943, 406236, 379882, 359856, 332545],
     },
     "Dallas-Ft. Worth": {
-        "source": "S&P Case-Shiller Dallas (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [116.44, 121.56, 132.59, 142.40, 155.26, 167.73, 179.73, 187.43, 193.06, 202.59, 253.26, 294.47, 295.23, 298.38, 294.42, 291.76],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Dallas, TX, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Dallas, TX, annual avg 2011-2025 & Nov 2026)",
+        "detached": [143410, 145061, 155422, 168297, 184609, 206402, 227717, 246130, 254559, 265799, 308228, 374125, 376163, 377972, 367410, 354797],
+        "condo": [87884, 88093, 95896, 105134, 116681, 134770, 153064, 168870, 175610, 181594, 197673, 231954, 240355, 238935, 224278, 206724],
     },
     "Atlanta": {
-        "source": "S&P Case-Shiller Atlanta (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [95.99, 96.06, 113.99, 119.03, 126.29, 132.90, 140.25, 148.15, 154.02, 163.26, 197.71, 231.50, 241.48, 249.43, 249.03, 250.03],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Atlanta, GA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Atlanta, GA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [135184, 131091, 145806, 166683, 179538, 193808, 208843, 227398, 242781, 258865, 306652, 372996, 381471, 393239, 385832, 375843],
+        "condo": [101567, 96304, 107548, 125550, 140239, 156703, 173875, 193323, 207873, 216656, 239356, 277684, 287027, 290445, 277793, 260031],
     },
     "Raleigh-Durham": {
-        "source": "FHFA HPI Raleigh (Q3) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [153.43, 152.54, 156.24, 163.28, 170.56, 182.05, 194.86, 206.67, 216.56, 227.56, 272.25, 339.00, 343.41, 357.92, 364.74, 366.53],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Raleigh, NC, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Raleigh, NC, annual avg 2011-2025 & Nov 2026)",
+        "detached": [200275, 196792, 204010, 214487, 226372, 242733, 257943, 271798, 284710, 299397, 349928, 433527, 434931, 444448, 438859, 426106],
+        "condo": [119960, 118172, 124508, 134054, 144060, 156998, 171769, 188170, 203007, 218311, 253084, 315147, 319040, 314265, 298302, 270491],
     },
     "Denver": {
-        "source": "S&P Case-Shiller Denver (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [125.57, 134.01, 147.30, 156.42, 173.48, 188.63, 201.97, 216.76, 223.23, 236.64, 286.79, 313.45, 316.70, 317.35, 315.17, 312.05],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Denver, CO, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Denver, CO, annual avg 2011-2025 & Nov 2026)",
+        "detached": [230343, 234576, 259151, 283255, 320150, 356632, 387158, 413247, 431154, 454696, 526928, 603514, 588666, 596601, 586832, 569941],
+        "condo": [116146, 116959, 131957, 147019, 172318, 202444, 226849, 247091, 256526, 264743, 294524, 342046, 338959, 335598, 316883, 290575],
     },
     "South Florida": {
-        "source": "S&P Case-Shiller Miami (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [145.25, 155.32, 172.61, 186.56, 197.72, 206.49, 212.80, 219.67, 223.06, 236.59, 302.66, 378.56, 396.09, 410.89, 407.98, 434.02],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Miami, FL, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Miami, FL, annual avg 2011-2025 & Nov 2026)",
+        "detached": [179088, 178796, 203896, 234954, 260056, 284019, 306012, 327202, 340890, 358729, 411859, 503638, 541050, 576095, 566662, 567350],
+        "condo": [96682, 99048, 117208, 137093, 151647, 163992, 173970, 184248, 191574, 198540, 218812, 273632, 303552, 306932, 284439, 267511],
     },
     "Chicago": {
-        "source": "S&P Case-Shiller Chicago (Sep) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [114.37, 112.82, 124.27, 127.74, 129.59, 134.00, 139.12, 143.29, 144.03, 150.73, 168.30, 185.04, 196.10, 209.69, 220.95, 236.13],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Chicago, IL, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Chicago, IL, annual avg 2011-2025 & Nov 2026)",
+        "detached": [182826, 171572, 178904, 194897, 202845, 213337, 224615, 235363, 241718, 249055, 277595, 304233, 313720, 333559, 348227, 370713],
+        "condo": [161663, 145466, 152341, 172123, 182410, 192222, 200562, 209206, 211247, 213564, 225494, 239719, 246468, 260651, 267246, 280067],
     },
     "Pittsburgh": {
-        "source": "FHFA HPI Pittsburgh (Q3) indexed to Nov 2026 Zillow ZHVI",
-        "vals": [164.41, 167.37, 171.53, 176.97, 182.99, 190.01, 196.48, 205.97, 215.14, 226.43, 256.96, 282.89, 295.57, 310.76, 325.57, 337.27],
+        "source_detached": "Zillow ZHVI Single-Family Residence (Pittsburgh, PA, annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "Zillow ZHVI Condo/Co-op (Pittsburgh, PA, annual avg 2011-2025 & Nov 2026)",
+        "detached": [122543, 123501, 126415, 130851, 136581, 141896, 146926, 154224, 160182, 171387, 193919, 205381, 207351, 215839, 219353, 220595],
+        "condo": [140866, 143192, 146896, 151204, 157199, 161370, 165699, 172741, 179361, 190502, 214462, 228174, 234236, 254152, 260837, 266734],
     },
-    # Canadian series (in CAD prior to indexing to Nov 2026 CREA MLS HPI Composite Benchmark)
     "Toronto": {
-        "source": "TRREB GTA annual avg indexed to Nov 2026 CREA MLS HPI (CAD)",
-        "vals": [466388, 499413, 525681, 569402, 623529, 731919, 823422, 784118, 812989, 926340, 1098085, 1193766, 1131219, 1120243, 1067707, 991853],
+        "source_detached": "CREA MLS HPI Single-Family Benchmark (GREATER_TORONTO, CAD annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "CREA MLS HPI Apartment Benchmark (GREATER_TORONTO, CAD annual avg 2011-2025 & Nov 2026)",
+        "detached": [508875, 552575, 578650, 626858, 697417, 830433, 960083, 907483, 918258, 1007242, 1251867, 1386042, 1308392, 1276092, 1216292, 1118600],
+        "condo": [284417, 293850, 295550, 308342, 324317, 355542, 443650, 486808, 521200, 567150, 628408, 685892, 647792, 627858, 586342, 524100],
     },
     "Vancouver": {
-        "source": "CREA MLS HPI Greater Vancouver Composite annual avg (CAD)",
-        "vals": [628942, 647567, 643558, 677650, 777208, 969292, 1007817, 987958, 884667, 926275, 1072192, 1180367, 1162575, 1177175, 1149083, 1055300],
+        "source_detached": "CREA MLS HPI Single-Family Benchmark (GREATER_VANCOUVER, CAD annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "CREA MLS HPI Apartment Benchmark (GREATER_VANCOUVER, CAD annual avg 2011-2025 & Nov 2026)",
+        "detached": [1008525, 1045725, 1029675, 1094658, 1292425, 1649525, 1668600, 1587617, 1428375, 1507758, 1780583, 1961008, 1923317, 1993317, 1950950, 1768300],
+        "condo": [355783, 355542, 355258, 366650, 393225, 476367, 576608, 641725, 600842, 617592, 667342, 738642, 750333, 762683, 737733, 663600],
     },
     "Montreal": {
-        "source": "CMHC Montreal CMA Centris (2011-2016) + Centris Montreal (2016-2026) indexed to Nov 2026 CREA HPI (CAD)",
-        # Spliced smoothly at 2016: 2011-2015 scaled by 380000/335000 = 1.134328
-        "vals": [
-            round(308856 * 380000 / 335000),
-            round(321075 * 380000 / 335000),
-            round(324020 * 380000 / 335000),
-            round(327500 * 380000 / 335000),
-            round(331000 * 380000 / 335000),
-            380000, 405004, 434700, 465000, 536500, 633500, 652000, 645000, 675000, 721750, 750000,
-        ],
+        "source_detached": "CREA MLS HPI Single-Family Benchmark (MONTREAL_CMA, CAD annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "CREA MLS HPI Apartment Benchmark (MONTREAL_CMA, CAD annual avg 2011-2025 & Nov 2026)",
+        "detached": [283817, 295675, 299908, 302658, 308683, 321125, 343450, 365258, 387758, 438208, 546417, 609592, 597283, 625867, 676092, 705600],
+        "condo": [216950, 224900, 223342, 224508, 227775, 231483, 239858, 253658, 271258, 301992, 342083, 380975, 380133, 398050, 419375, 428000],
     },
     "Ottawa": {
-        "source": "OREB Ottawa annual avg indexed to Nov 2026 CREA MLS HPI (CAD)",
-        "vals": [343701, 351792, 357346, 361707, 367629, 371897, 392474, 407571, 441693, 529675, 645976, 691528, 654857, 679067, 700349, 668321],
+        "source_detached": "CREA MLS HPI Single-Family Benchmark (OTTAWA, CAD annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "CREA MLS HPI Apartment Benchmark (OTTAWA, CAD annual avg 2011-2025 & Nov 2026)",
+        "detached": [359550, 368258, 373875, 379692, 382017, 391692, 410925, 436275, 470033, 546800, 678133, 723417, 685475, 696692, 711308, 687400],
+        "condo": [271225, 279400, 274800, 269317, 267642, 262850, 269625, 284633, 310283, 361208, 403275, 434383, 416975, 411308, 403642, 371800],
     },
     "Calgary": {
-        "source": "CREB Calgary detached avg indexed to Nov 2026 CREA MLS HPI (CAD)",
-        "vals": [471999, 484622, 522589, 557279, 537139, 548071, 557627, 557448, 535919, 539125, 585218, 655783, 719555, 802660, 808178, 794605],
+        "source_detached": "CREA MLS HPI Single-Family Benchmark (CALGARY, CAD annual avg 2011-2025 & Nov 2026)",
+        "source_condo": "CREA MLS HPI Apartment Benchmark (CALGARY, CAD annual avg 2011-2025 & Nov 2026)",
+        "detached": [394283, 408158, 437417, 478233, 476058, 462408, 472217, 471408, 458700, 458742, 503233, 575600, 614325, 676642, 684992, 668500],
+        "condo": [223392, 229408, 245192, 268725, 266492, 253167, 246558, 243708, 239833, 232567, 242183, 264933, 296792, 337075, 329092, 298300],
     },
 }
 
@@ -465,8 +500,6 @@ def main() -> None:
                     "sort_order": 1.0,
                     "cbre_score_2026": cbre_score,
                     "wage_2026_usd": round(w_sj, 2),
-                    "home_2026_usd": 1511912.0,
-                    "home_2026_local": 1511912.0,
                     "currency": "USD",
                     "workforce_2025": wf_sj,
                 }
@@ -475,8 +508,6 @@ def main() -> None:
                     "sort_order": 1.5,
                     "cbre_score_2026": cbre_score,
                     "wage_2026_usd": round(w_sf, 2),
-                    "home_2026_usd": 1125012.0,
-                    "home_2026_local": 1125012.0,
                     "currency": "USD",
                     "workforce_2025": wf_sf,
                 }
@@ -486,8 +517,6 @@ def main() -> None:
                     "sort_order": float(row["rank"]),
                     "cbre_score_2026": float(row["cbre_score"]),
                     "wage_2026_usd": float(row["avg_tech_industry_wage_usd"]),
-                    "home_2026_usd": float(row["home_price_usd"]),
-                    "home_2026_local": float(row["home_price_local"]),
                     "currency": row["local_currency"],
                     "workforce_2025": int(row["tech_workforce_2025"]),
                 }
@@ -500,9 +529,10 @@ def main() -> None:
     for market in sorted(baseline.keys(), key=lambda m: baseline[m]["sort_order"]):
         b = baseline[market]
         meta = METRO_META[market]
-        h_info = HOUSING_INDEX[market]
-        h_vals = h_info["vals"]
-        assert len(h_vals) == len(YEARS), f"Housing series length mismatch for {market}"
+        h_info = HOUSING_SERIES[market]
+        det_vals = h_info["detached"]
+        cnd_vals = h_info["condo"]
+        assert len(det_vals) == len(YEARS) and len(cnd_vals) == len(YEARS), f"Housing series length mismatch for {market}"
         wf_series = interp_workforce(WORKFORCE_ANCHORS[market])
 
         is_canada = meta["country"] == "Canada"
@@ -512,9 +542,11 @@ def main() -> None:
         series_pts = []
         for idx, y in enumerate(YEARS):
             fx = CAD_PER_USD[y]
-            # Home price in local currency indexed to Nov 2026 benchmark
-            home_local = b["home_2026_local"] * (h_vals[idx] / h_vals[-1])
-            home_usd = home_local / fx if is_canada else home_local
+            # Direct Detached & Condo prices in local currency (USD for US, CAD for Canada)
+            det_local = float(det_vals[idx])
+            det_usd = det_local / fx if is_canada else det_local
+            cnd_local = float(cnd_vals[idx])
+            cnd_usd = cnd_local / fx if is_canada else cnd_local
 
             # Annual tech-industry wage
             if is_canada:
@@ -533,17 +565,20 @@ def main() -> None:
 
             # Mode 2: Real 2026 Int'l $ (deflated to 2026 domestic CPI, then converted at 2026 OECD/WB Consumption PPP)
             wage_real_ppp = (wage_local * cpi_mult) / ppp_div
-            home_real_ppp = (home_local * cpi_mult) / ppp_div
+            det_real_ppp = (det_local * cpi_mult) / ppp_div
+            cnd_real_ppp = (cnd_local * cpi_mult) / ppp_div
 
             # Mode 3: Ex-Housing Regional PPP (Real 2026 non-housing wage buying power vs Real 2026 Int'l $ Home Price)
             wage_real_rpp = wage_real_ppp / (rpp_ex / 100.0)
-            ratio = home_usd / wage_usd
-            ratio_rpp = home_real_ppp / wage_real_rpp
+            det_ratio = det_usd / wage_usd
+            det_ratio_rpp = det_real_ppp / wage_real_rpp
+            cnd_ratio = cnd_usd / wage_usd
+            cnd_ratio_rpp = cnd_real_ppp / wage_real_rpp
             wf = wf_series[y]
 
             assert all(
                 math.isfinite(v) and v > 0
-                for v in [home_usd, wage_usd, wage_real_ppp, home_real_ppp, wage_real_rpp, ratio, ratio_rpp, wf]
+                for v in [det_usd, cnd_usd, wage_usd, wage_real_ppp, det_real_ppp, cnd_real_ppp, wage_real_rpp, wf]
             )
 
             rec = {
@@ -562,27 +597,34 @@ def main() -> None:
                 "tech_workforce": wf,
                 "avg_tech_wage_usd": round(wage_usd),
                 "avg_tech_wage_local": round(wage_local),
-                "home_price_usd": round(home_usd),
-                "home_price_local": round(home_local),
+                "detached_price_usd": round(det_usd),
+                "detached_price_local": round(det_local),
+                "condo_price_usd": round(cnd_usd),
+                "condo_price_local": round(cnd_local),
                 "real_2026_ppp_wage": round(wage_real_ppp),
-                "real_2026_ppp_home": round(home_real_ppp),
+                "real_2026_ppp_detached": round(det_real_ppp),
+                "real_2026_ppp_condo": round(cnd_real_ppp),
                 "real_2026_ex_housing_rpp_wage": round(wage_real_rpp),
-                "price_to_wage_ratio": round(ratio, 2),
-                "ex_housing_rpp_price_to_wage_ratio": round(ratio_rpp, 2),
-                "housing_index_source": h_info["source"],
+                "detached_price_to_wage_ratio": round(det_ratio, 2),
+                "detached_ex_housing_rpp_ratio": round(det_ratio_rpp, 2),
+                "condo_price_to_wage_ratio": round(cnd_ratio, 2),
+                "condo_ex_housing_rpp_ratio": round(cnd_ratio_rpp, 2),
+                "source_detached": h_info["source_detached"],
+                "source_condo": h_info["source_condo"],
             }
             rows.append(rec)
             series_pts.append({
                 "y": y,
                 "w": rec["avg_tech_wage_usd"],
                 "wl": rec["avg_tech_wage_local"],
-                "h": rec["home_price_usd"],
-                "hl": rec["home_price_local"],
+                "hd": rec["detached_price_usd"],
+                "hdl": rec["detached_price_local"],
+                "hdp": rec["real_2026_ppp_detached"],
+                "hc": rec["condo_price_usd"],
+                "hcl": rec["condo_price_local"],
+                "hcp": rec["real_2026_ppp_condo"],
                 "wp": rec["real_2026_ppp_wage"],
-                "hp": rec["real_2026_ppp_home"],
                 "wr": rec["real_2026_ex_housing_rpp_wage"],
-                "r": rec["price_to_wage_ratio"],
-                "rr": rec["ex_housing_rpp_price_to_wage_ratio"],
                 "wf": wf,
             })
 
@@ -595,7 +637,8 @@ def main() -> None:
             "rank": b["rank_2026"],
             "rpp_all": rpp_all,
             "rpp_ex": rpp_ex,
-            "source": h_info["source"],
+            "source_detached": h_info["source_detached"],
+            "source_condo": h_info["source_condo"],
             "data": series_pts,
         })
 
@@ -633,10 +676,12 @@ def main() -> None:
         d11 = m["data"][0]
         d26 = m["data"][-1]
         real_w_chg = (d26["wp"] / d11["wp"] - 1.0) * 100.0
+        r_det = d26["hd"] / d26["w"]
+        r_cnd = d26["hc"] / d26["w"]
         print(
             f"{m['market']:<23} {m['rpp_all']:>7.1f} {m['rpp_ex']:>7.1f} | "
             f"${d26['w']:>8,} ${d26['wp']:>8,} ${d26['wr']:>8,} | "
-            f"{real_w_chg:>+12.1f}% ${d26['hp']:>9,} {d26['r']:>7.2f}x {d26['rr']:>6.2f}x"
+            f"Det ${d26['hdp']:>9,} ({r_det:>5.2f}x) | Cnd ${d26['hcp']:>7,} ({r_cnd:>4.2f}x)"
         )
 
 

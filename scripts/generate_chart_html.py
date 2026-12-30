@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """
 Generate the standalone animated bubble chart HTML for Tech Salaries vs. Home Prices,
-North American Metros (2011–2026) with a live 3-way Price & PPP Basis toggle:
-  1. Nominal USD (Market FX)
-  2. Real 2026 Int'l $ (OECD/WB Consumption PPP + CPI)
-  3. Ex-Housing Regional PPP (BEA ex-rent / StatCan ex-shelter, Real 2026 $)
+North American Metros (2011–2026) with:
+  - Home Type toggle: Detached Home (default) vs. Condo / Apartment
+  - 3-way Price & PPP Basis toggle:
+      1. Nominal USD (Market FX)
+      2. Real 2026 Int'l $ (OECD/WB Consumption PPP + CPI)
+      3. Ex-Housing Regional PPP (BEA ex-rent / StatCan ex-shelter, Real 2026 $)
+  - Click-bubble city selection feeding a simplified side-by-side over-time subplot
+    and numbers summary underneath.
 """
 
 import json
@@ -75,24 +79,40 @@ __PAGES_NAV__
         </p>
       </div>
       <p class="text-xs text-[var(--muted-foreground)] mt-2.5">
-        Bubble size = tech workforce · Diagonal rays = home-price-to-wage multiples · Click any bubble or chip to pin its 15-year trail.
+        Bubble size = tech workforce · Diagonal rays = home-price-to-wage multiples · Click any bubble to select cities for comparison below.
       </p>
     </div>
 
-    <!-- 3-Way Price & PPP Basis Selector Bar -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-      <div class="flex items-center gap-1.5 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto whitespace-nowrap shrink-0" role="tablist" aria-label="Price and PPP adjustment basis">
-        <button data-basis="nominal" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
-          1. Nominal USD (Market FX)
-        </button>
-        <button data-basis="real_ppp" role="tab" aria-selected="true" class="basis-btn basis-active text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
-          2. Real 2026 Int'l $ (PPP + CPI)
-        </button>
-        <button data-basis="ex_housing_rpp" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
-          3. Ex-Housing Regional PPP
-        </button>
+    <!-- Home Type + 3-Way Price & PPP Basis Selector Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 space-y-2">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <!-- Home Type Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs font-medium text-[var(--muted-foreground)] hidden sm:inline">Home Type</span>
+          <div class="flex items-center gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] whitespace-nowrap" role="tablist" aria-label="Housing type">
+            <button data-hometype="detached" role="tab" aria-selected="true" class="hometype-btn basis-active text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+              Detached Home
+            </button>
+            <button data-hometype="condo" role="tab" aria-selected="false" class="hometype-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+              Condo / Apartment
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Way Price & PPP Basis Toggle -->
+        <div class="flex items-center gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto whitespace-nowrap shrink-0" role="tablist" aria-label="Price and PPP adjustment basis">
+          <button data-basis="nominal" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+            1. Nominal USD (Market FX)
+          </button>
+          <button data-basis="real_ppp" role="tab" aria-selected="true" class="basis-btn basis-active text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+            2. Real 2026 Int'l $ (PPP + CPI)
+          </button>
+          <button data-basis="ex_housing_rpp" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+            3. Ex-Housing Regional PPP
+          </button>
+        </div>
       </div>
-      <div id="basisExplain" class="text-xs text-[var(--muted-foreground)] leading-snug lg:text-right min-w-0"></div>
+      <div id="basisExplain" class="text-xs text-[var(--muted-foreground)] leading-snug"></div>
     </div>
 
     <!-- Main Chart Card -->
@@ -121,7 +141,7 @@ __PAGES_NAV__
 
         <!-- Secondary View Controls -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="flipAxesBtn" class="px-2.5 py-1 rounded-md border font-medium transition-colors pill-idle" title="Swap Home Value and Tech Wage axes (Shortcut: F)">
+          <button id="flipAxesBtn" class="px-2.5 py-1 rounded-md border font-medium transition-colors pill-idle" title="Swap Home Price and Tech Wage axes (Shortcut: F)">
             ⇄ Flip Axes
           </button>
           <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden">
@@ -129,19 +149,19 @@ __PAGES_NAV__
             <button id="scaleLog" class="px-2.5 py-1 font-medium transition-colors pill-idle border-0">Log Y</button>
           </div>
           <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden">
-            <button data-trail="pinned" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-active border-0">Pinned Trails</button>
+            <button data-trail="pinned" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-active border-0">Selected Trails</button>
             <button data-trail="all" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-idle border-0">All Trails</button>
             <button data-trail="off" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-idle border-0">No Trails</button>
           </div>
           <button id="clearPinsBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors hidden">
-            Clear Pins (<span id="pinCount">0</span>)
+            Clear Selected (<span id="pinCount">0</span>)
           </button>
         </div>
       </div>
 
       <!-- SVG Plot Container -->
       <div class="relative w-full overflow-x-auto" id="plotWrap">
-        <svg id="bubbleChartSvg" viewBox="0 0 980 510" class="w-full min-w-[620px] h-auto block" role="img" aria-label="Animated bubble chart of Tech Salaries vs. Home Prices, North American Metros (2011 to 2026) with PPP basis toggle"></svg>
+        <svg id="bubbleChartSvg" viewBox="0 0 980 510" class="w-full min-w-[620px] h-auto block" role="img" aria-label="Animated bubble chart of Tech Salaries vs. Home Prices, North American Metros (2011 to 2026)"></svg>
 
         <!-- Floating Compact Hover Pill -->
         <div id="tooltip" class="hidden pointer-events-none absolute z-20 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[var(--card)] border border-[var(--border)] shadow-md px-3 py-1 text-xs tab-nums">
@@ -186,67 +206,57 @@ __PAGES_NAV__
       </div>
     </div>
 
-    <!-- Bottom Grid: Market Spotlight Inspector + Quick-Pin Metro Strip -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-
-      <!-- Spotlight / Active Market Inspector -->
-      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="inspDot" class="w-3 h-3 rounded-full shrink-0" style="background: var(--chart-1)"></span>
-            <h2 id="inspTitle" class="text-sm font-semibold text-[var(--foreground)] truncate">Silicon Valley (San Jose)</h2>
-            <span id="inspBadge" class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">US Coastal · CBRE #1 (Bay Area split)</span>
-          </div>
-          <span id="inspRppPill" class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] tab-nums"></span>
+    <!-- Simplified Side-by-Side City Summary: Over-Time Subplot (Left) + Selected City Numbers (Right) -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <h2 id="compareTitle" class="text-sm font-semibold text-[var(--foreground)]">Selected Cities Over Time</h2>
+          <span id="compareHint" class="text-xs text-[var(--muted-foreground)]">
+            Preview · Click bubbles above to select cities
+          </span>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tab-nums">
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div class="text-[var(--muted-foreground)]"><span id="inspWageHdr">Wage</span> (<span class="inspYr">2011</span>)</div>
-            <div id="inspWage" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspWageDelta" class="text-[var(--muted-foreground)] mt-0.5"></div>
+        <div class="flex items-center gap-2 text-xs">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden" role="tablist" aria-label="Subplot metric">
+            <button data-submetric="price" role="tab" aria-selected="true" class="submetric-btn px-2.5 py-1 font-medium transition-colors pill-active border-0">Home Price</button>
+            <button data-submetric="ratio" role="tab" aria-selected="false" class="submetric-btn px-2.5 py-1 font-medium transition-colors pill-idle border-0">Price / Wage</button>
           </div>
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div class="text-[var(--muted-foreground)]"><span id="inspHomeHdr">Home</span> (<span class="inspYr">2011</span>)</div>
-            <div id="inspHome" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspHomeDelta" class="text-[var(--muted-foreground)] mt-0.5"></div>
-          </div>
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div id="inspRatioHdr" class="text-[var(--muted-foreground)]">Price / Wage</div>
-            <div id="inspRatio" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspRatioPeak" class="text-[var(--muted-foreground)] mt-0.5"></div>
-          </div>
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div class="text-[var(--muted-foreground)]">Tech Workforce</div>
-            <div id="inspWf" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspWfDelta" class="text-[var(--muted-foreground)] mt-0.5"></div>
-          </div>
-        </div>
-
-        <!-- 15-Year Ratio Sparkline -->
-        <div class="pt-1">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] mb-1">
-            <span id="sparkTitle">15-Year Home-Price-to-Wage Ratio Trajectory (2011–2026)</span>
-            <span id="inspLocalNote" class="tab-nums"></span>
-          </div>
-          <svg id="sparkSvg" viewBox="0 0 560 72" class="w-full h-auto block"></svg>
+          <button id="compareClearBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+            Clear
+          </button>
         </div>
       </div>
 
-      <!-- Clickable Metro Chips to Pin / Compare Trails -->
-      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">Pin Markets to Compare Trails</h2>
-            <span class="text-xs text-[var(--muted-foreground)]">Click to toggle</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Compact Price / Ratio Over-Time Subplot -->
+        <div class="lg:col-span-6 min-w-0">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span id="subChartCaption">Detached Home Price (2011–2026)</span>
+            <span id="subChartUnit" class="tab-nums">Real 2026 Int'l $</span>
           </div>
-          <div id="metroChips" class="flex flex-wrap gap-1.5"></div>
+          <svg id="compareSvg" viewBox="0 0 460 225" class="w-full h-auto block" role="img" aria-label="Selected cities home price or ratio over time, 2011 to 2026"></svg>
         </div>
-        <div class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed space-y-1">
-          <div><strong class="text-[var(--foreground)]">PPP &amp; Inflation Bases:</strong></div>
-          <div><strong>1. Nominal USD:</strong> Annual Bank of Canada market CAD/USD FX (0.99 → 1.42).</div>
-          <div><strong>2. Real 2026 Int'l $:</strong> Deflated to 2026 domestic dollars via BLS CPI-U / StatCan CPI, then converted via World Bank/OECD Household Consumption PPP (1.25 CAD/Int'l $).</div>
-          <div><strong>3. Ex-Housing Regional PPP:</strong> Real 2026 wages divided by non-housing local prices (BEA 2024 MARPP ex-rent via Geary identity; StatCan 18-10-0003-01 ex-shelter), keeping home prices unadjusted.</div>
+
+        <!-- Right: Simplified City Numbers Table -->
+        <div class="lg:col-span-6 min-w-0 overflow-x-auto">
+          <div id="compareEmpty" class="hidden rounded-lg border border-dashed border-[var(--border)] bg-[var(--content)]/50 px-4 py-8 text-center text-xs text-[var(--muted-foreground)] space-y-2">
+            <div>Click any bubble in the plot above to add cities here for comparison.</div>
+            <button id="restorePreviewBtn" class="text-[var(--primary)] underline underline-offset-2 hover:opacity-80 font-medium">
+              Load sample comparison (Silicon Valley, Toronto, Vancouver)
+            </button>
+          </div>
+          <table id="compareTable" class="w-full text-xs text-left border-collapse tab-nums">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-1.5 pr-2 font-semibold">City (<span class="inspYr">2011</span>)</th>
+                <th class="py-1.5 px-2 font-semibold text-right" id="tblWageHdr">Real PPP Wage</th>
+                <th class="py-1.5 px-2 font-semibold text-right" id="tblHomeHdr">Detached Home</th>
+                <th class="py-1.5 pl-2 pr-1 font-semibold text-right" id="tblRatioHdr">Price / Wage</th>
+                <th class="py-1.5 w-6"></th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody" class="divide-y divide-[var(--border)]/60"></tbody>
+          </table>
+          <div id="compareFootnote" class="text-[11px] text-[var(--muted-foreground)] mt-2 tab-nums"></div>
         </div>
       </div>
     </div>
@@ -267,15 +277,17 @@ __PAGES_NAV__
           </p>
         </div>
         <div class="space-y-1">
-          <div class="font-semibold text-[var(--foreground)]">Typical Home Values</div>
+          <div class="font-semibold text-[var(--foreground)]">Home Prices (Detached &amp; Condo / Apt)</div>
           <p>
-            U.S. metros anchored to Nov 2026 <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Zillow Home Value Index (ZHVI)</a> and extended back to 2011 via <a href="https://fred.stlouisfed.org/categories/32261" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">S&amp;P CoreLogic Case-Shiller</a> (FRED) and <a href="https://www.fhfa.gov/data/hpi" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">FHFA HPI</a>. Canadian metros use <a href="https://www.crea.ca/housing-market-stats/mls-home-price-index/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CREA MLS® HPI Composite Benchmarks</a> and regional board series (TRREB, GVR, QPAREB, OREB, CREB).
+            U.S. metros use official monthly <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Zillow Home Value Index (ZHVI)</a> Single-Family Residence (SFR) and Condo/Co-op time series (2011–Nov 2026). Canadian metros use official monthly <a href="https://www.crea.ca/housing-market-stats/mls-home-price-index/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CREA MLS® Home Price Index (HPI)</a> Single-Family Benchmark (1- &amp; 2-storey houses) and Apartment Benchmark series (Dec 2026 release, 2011–Nov 2026).
           </p>
         </div>
         <div class="space-y-1">
           <div class="font-semibold text-[var(--foreground)]">FX, Inflation &amp; PPP Adjustments</div>
           <p>
-            Market FX uses <a href="https://www.bankofcanada.ca/rates/exchange/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Bank of Canada</a> annual CAD/USD averages. Real PPP deflates domestic series via <a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BLS CPI-U</a> &amp; <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000501" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan CPI</a> and converts with <a href="https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=CA" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">World Bank / OECD Household Consumption PPP</a>. Ex-Housing Regional PPP uses <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BEA MARPP</a> (ex-rent) and <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000301" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan Table 18-10-0003-01</a> (ex-shelter).
+            <strong>Nominal USD:</strong> Annual <a href="https://www.bankofcanada.ca/rates/exchange/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Bank of Canada</a> market CAD/USD FX (0.99 → 1.42).
+            <strong>Real 2026 Int'l $:</strong> Deflated to 2026 domestic dollars via <a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BLS CPI-U</a> &amp; <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000501" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan CPI</a> and converted via <a href="https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=CA" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">World Bank / OECD Household Consumption PPP</a> (1.25 CAD/Int'l $).
+            <strong>Ex-Housing Regional PPP:</strong> Real wages deflated by non-housing local prices (<a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BEA MARPP</a> ex-rent; <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000301" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan 18-10-0003-01</a> ex-shelter), leaving home prices unadjusted.
           </p>
         </div>
       </div>
@@ -291,15 +303,20 @@ __PAGES_NAV__
         m.data = m.rows.map((r, i) => ({
           y: 2011 + i,
           w: r[0],
-          h: r[1],
-          wl: r[2],
-          hl: r[3],
-          wp: r[4],
-          hp: r[5],
-          wr: r[6],
-          wf: r[7],
-          r: Number((r[1] / r[0]).toFixed(2)),
-          rr: Number((r[5] / r[6]).toFixed(2)),
+          wl: r[1],
+          hd: r[2],
+          hdl: r[3],
+          hdp: r[4],
+          hc: r[5],
+          hcl: r[6],
+          hcp: r[7],
+          wp: r[8],
+          wr: r[9],
+          wf: r[10],
+          rd: Number((r[2] / r[0]).toFixed(2)),
+          rrd: Number((r[4] / r[9]).toFixed(2)),
+          rc: Number((r[5] / r[0]).toFixed(2)),
+          rrc: Number((r[7] / r[9]).toFixed(2)),
         }));
       }
     });
@@ -311,39 +328,78 @@ __PAGES_NAV__
       "US Heartland": "var(--chart-4)",
     };
 
+    const COMPARE_PALETTE = [
+      "#2563eb", "#dc2626", "#059669", "#d97706",
+      "#7c3aed", "#0891b2", "#db2777", "#4f46e5",
+      "#0d9488", "#ea580c"
+    ];
+
+    const DEFAULT_PREVIEW = ["Silicon Valley (San Jose)", "Toronto", "Vancouver"];
+
+    const HOME_META = {
+      detached: {
+        label: "Detached Home",
+        shortLabel: "Detached",
+        noun: "detached",
+        linMin: 0,
+        linMax: 2000000,
+        logMin: 100000,
+        logMax: 2100000,
+        linTicks: [0, 400000, 800000, 1200000, 1600000, 2000000],
+        logTicks: [100000, 150000, 250000, 400000, 650000, 1000000, 1500000, 2000000],
+        rays: [
+          { k: 3,  label: "3× Affordable" },
+          { k: 5,  label: "5× Stretched" },
+          { k: 8,  label: "8× Severely Priced" },
+          { k: 10, label: "10×" },
+        ],
+      },
+      condo: {
+        label: "Condo / Apartment",
+        shortLabel: "Condo / Apt",
+        noun: "condo",
+        linMin: 0,
+        linMax: 1100000,
+        logMin: 80000,
+        logMax: 1150000,
+        linTicks: [0, 200000, 400000, 600000, 800000, 1000000],
+        logTicks: [100000, 150000, 225000, 350000, 500000, 750000, 1050000],
+        rays: [
+          { k: 2, label: "2×" },
+          { k: 3, label: "3× Affordable" },
+          { k: 5, label: "5× Stretched" },
+          { k: 8, label: "8× Severely Priced" },
+        ],
+      },
+    };
+
     const BASIS_META = {
       nominal: {
         short: "Nominal USD",
         wageTitle: "Avg. Tech-Industry Wage (Nominal USD, FX)",
-        homeTitleLin: "Typical Home Value (Nominal USD, FX)",
-        homeTitleLog: "Typical Home Value (Nominal USD, Log)",
-        inspWageHdr: "Nom. Wage",
-        inspHomeHdr: "Nom. Home",
-        inspRatioHdr: "Price / Wage",
-        sparkTitle: "15-Year Home-Price-to-Wage Ratio (2011–2026)",
-        explain: "Market exchange rates (0.99 → 1.42 CAD/USD) in current-year dollars · Best for U.S. employer hiring costs & cross-border USD arbitrage.",
+        homeSuffixLin: "(Nominal USD, FX)",
+        homeSuffixLog: "(Nominal USD, Log)",
+        tblWageHdr: "Nom. Wage",
+        tblRatioHdr: "Price / Wage",
+        explain: "Market exchange rates (0.99 → 1.42 CAD/USD) in current-year dollars · Best for U.S. employer hiring costs & cross-border USD comparisons.",
       },
       real_ppp: {
         short: "Real 2026 Int'l $",
         wageTitle: "Real Tech-Industry Wage (2026 Int'l $, PPP)",
-        homeTitleLin: "Real Typical Home Value (2026 Int'l $, PPP)",
-        homeTitleLog: "Real Typical Home Value (2026 Int'l $, Log)",
-        inspWageHdr: "Real PPP Wage",
-        inspHomeHdr: "Real PPP Home",
-        inspRatioHdr: "Price / Wage",
-        sparkTitle: "15-Year Home-Price-to-Wage Ratio (Identical in Nominal & PPP)",
+        homeSuffixLin: "(2026 Int'l $, PPP)",
+        homeSuffixLog: "(2026 Int'l $, Log)",
+        tblWageHdr: "Real PPP Wage",
+        tblRatioHdr: "Price / Wage",
         explain: "Inflation-adjusted to constant 2026 dollars (BLS CPI-U & StatCan CPI) + World Bank/OECD Consumption PPP (1.25 CAD/Int'l $) · Removes FX noise & inflation drift.",
       },
       ex_housing_rpp: {
         short: "Ex-Housing Regional PPP",
         wageTitle: "Ex-Housing Local Tech Wage (2026 Int'l $)",
-        homeTitleLin: "Real Typical Home Value (2026 Int'l $, Unadj.)",
-        homeTitleLog: "Real Typical Home Value (2026 Int'l $, Log)",
-        inspWageHdr: "Ex-H. PPP Wage",
-        inspHomeHdr: "Real PPP Home",
-        inspRatioHdr: "Ex-H. Multiple",
-        sparkTitle: "15-Year Home Price ÷ Ex-Housing-Adjusted Wage (Zero Double-Counting)",
-        explain: "Deflates tech wages by non-housing local prices (BEA 2024 ex-rent RPP; StatCan ex-shelter) while leaving home prices unadjusted · Watch Austin beat Boston & Montreal beat Miami.",
+        homeSuffixLin: "(2026 Int'l $, Unadj.)",
+        homeSuffixLog: "(2026 Int'l $, Log)",
+        tblWageHdr: "Ex-H. Wage",
+        tblRatioHdr: "Ex-H. Multiple",
+        explain: "Deflates tech wages by non-housing local prices (BEA 2024 ex-rent RPP; StatCan ex-shelter) while leaving home prices unadjusted.",
       },
     };
 
@@ -357,15 +413,12 @@ __PAGES_NAV__
       return "AI Wage Boom & Rate Stabilization";
     }
 
-    // Geometry & fixed cross-mode scales so toggling basis or flipping axes morphs bubbles on a stable grid
+    // Geometry & scales
     const W = 980, H = 510;
     const PAD = { top: 28, right: 34, bottom: 54, left: 78 };
     const PW = W - PAD.left - PAD.right;
     const PH = H - PAD.top - PAD.bottom;
-
     const W_MIN = 48000, W_MAX = 248000;
-    const H_MIN_LIN = 0, H_MAX_LIN = 1750000;
-    const H_MIN_LOG = 95000, H_MAX_LOG = 1850000;
 
     let state = {
       t: 2011.0,
@@ -376,6 +429,11 @@ __PAGES_NAV__
       flipMorphFrom: 0,
       flipMorphDur: 380,
       flipBlend: 0,
+      homeType: "detached",
+      prevHomeType: "detached",
+      homeMorphStart: null,
+      homeMorphDur: 380,
+      homeBlend: 1,
       basis: "real_ppp",
       prevBasis: "real_ppp",
       basisMorphStart: null,
@@ -385,36 +443,38 @@ __PAGES_NAV__
       scale: "linear",
       trailMode: "pinned",
       pins: new Set(),
-      focusedMarket: "Silicon Valley (San Jose)",
+      previewList: [...DEFAULT_PREVIEW],
+      subMetric: "price",
       hoveredMarket: null,
     };
 
     const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("en-US");
-    const fmtCAD = (n) => "CA$" + Math.round(n).toLocaleString("en-US");
+    const fmtCompact = (n) => n >= 1e6
+      ? "$" + (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M"
+      : "$" + Math.round(n / 1000) + "k";
 
     function normWage(wage) {
       return (wage - W_MIN) / (W_MAX - W_MIN);
     }
 
-    function normHome(home) {
+    function normHomeFor(home, homeType) {
+      const hm = HOME_META[homeType];
       if (state.scale === "log") {
-        const clamped = Math.max(H_MIN_LOG, Math.min(H_MAX_LOG, home));
-        return (Math.log(clamped) - Math.log(H_MIN_LOG)) / (Math.log(H_MAX_LOG) - Math.log(H_MIN_LOG));
+        const clamped = Math.max(hm.logMin, Math.min(hm.logMax, home));
+        return (Math.log(clamped) - Math.log(hm.logMin)) / (Math.log(hm.logMax) - Math.log(hm.logMin));
       }
-      const clamped = Math.max(H_MIN_LIN, Math.min(H_MAX_LIN, home));
-      return (clamped - H_MIN_LIN) / (H_MAX_LIN - H_MIN_LIN);
+      const clamped = Math.max(hm.linMin, Math.min(hm.linMax, home));
+      return (clamped - hm.linMin) / (hm.linMax - hm.linMin);
     }
 
-    function pxX(wage, home) {
+    function pxX(wage, nh) {
       const nw = normWage(wage);
-      const nh = normHome(home);
       const f = nw + (nh - nw) * state.flipBlend;
       return PAD.left + f * PW;
     }
 
-    function pxY(wage, home) {
+    function pxY(wage, nh) {
       const nw = normWage(wage);
-      const nh = normHome(home);
       const f = nh + (nw - nh) * state.flipBlend;
       return PAD.top + PH - f * PH;
     }
@@ -423,20 +483,40 @@ __PAGES_NAV__
       return 6.5 + Math.sqrt(workforce / 400000) * 24;
     }
 
-    function pointForBasis(d, basisKey) {
-      if (basisKey === "nominal") return { x: d.w, y: d.h, ratio: d.r };
-      if (basisKey === "real_ppp") return { x: d.wp, y: d.hp, ratio: d.r };
-      return { x: d.wr, y: d.hp, ratio: d.rr };
+    function pointFor(d, basisKey, homeType) {
+      const isCondo = homeType === "condo";
+      const hNom = isCondo ? d.hc : d.hd;
+      const hPpp = isCondo ? d.hcp : d.hdp;
+      const rStd = isCondo ? d.rc : d.rd;
+      const rEx  = isCondo ? d.rrc : d.rrd;
+      if (basisKey === "nominal") return { x: d.w, y: hNom, ratio: rStd };
+      if (basisKey === "real_ppp") return { x: d.wp, y: hPpp, ratio: rStd };
+      return { x: d.wr, y: hPpp, ratio: rEx };
     }
 
-    function blendedPoint(d) {
-      const cur = pointForBasis(d, state.basis);
+    function pointWithBasisBlend(d, homeType) {
+      const cur = pointFor(d, state.basis, homeType);
       if (state.basisBlend >= 0.999 || state.prevBasis === state.basis) return cur;
-      const prev = pointForBasis(d, state.prevBasis);
+      const prev = pointFor(d, state.prevBasis, homeType);
       const b = state.basisBlend;
       const x = prev.x + (cur.x - prev.x) * b;
       const y = prev.y + (cur.y - prev.y) * b;
       return { x, y, ratio: y / x };
+    }
+
+    function blendedPoint(d) {
+      const cur = pointWithBasisBlend(d, state.homeType);
+      const curNh = normHomeFor(cur.y, state.homeType);
+      if (state.homeBlend >= 0.999 || state.prevHomeType === state.homeType) {
+        return { x: cur.x, y: cur.y, nh: curNh, ratio: cur.ratio };
+      }
+      const prev = pointWithBasisBlend(d, state.prevHomeType);
+      const prevNh = normHomeFor(prev.y, state.prevHomeType);
+      const b = state.homeBlend;
+      const x = prev.x + (cur.x - prev.x) * b;
+      const y = prev.y + (cur.y - prev.y) * b;
+      const nh = prevNh + (curNh - prevNh) * b;
+      return { x, y, nh, ratio: y / x };
     }
 
     function interpMarket(m, t) {
@@ -451,21 +531,19 @@ __PAGES_NAV__
       const pb = blendedPoint(b);
       const x = lerp(pa.x, pb.x);
       const y = lerp(pa.y, pb.y);
-      const wNom = lerp(a.w, b.w);
-      const hNom = lerp(a.h, b.h);
+      const nh = lerp(pa.nh, pb.nh);
+      const isCondo = state.homeType === "condo";
       const wl = lerp(a.wl, b.wl);
-      const hl = lerp(a.hl, b.hl);
+      const hl = lerp(isCondo ? a.hcl : a.hdl, isCondo ? b.hcl : b.hdl);
       const wf = lerp(a.wf, b.wf);
-      return { x, y, ratio: y / x, rawRatio: hNom / wNom, wNom, hNom, wl, hl, wf };
+      return { x, y, nh, ratio: y / x, wl, hl, wf };
     }
 
     function interpSeries(dict, t) {
       const clamped = Math.max(2011, Math.min(2026, t));
       const y0 = Math.min(2025, Math.floor(clamped));
       const frac = clamped - y0;
-      const a = dict[String(y0)];
-      const b = dict[String(y0 + 1)];
-      return a + (b - a) * frac;
+      return dict[String(y0)] + (dict[String(y0 + 1)] - dict[String(y0)]) * frac;
     }
 
     // Build static SVG layers once
@@ -568,14 +646,13 @@ __PAGES_NAV__
       axesLayer.innerHTML = "";
 
       const meta = BASIS_META[state.basis];
+      const hm = HOME_META[state.homeType];
       const wageTicks = [60000, 80000, 100000, 120000, 140000, 160000, 180000, 200000, 220000, 240000];
-      const homeTicks = state.scale === "log"
-        ? [100000, 150000, 225000, 350000, 500000, 750000, 1150000, 1700000]
-        : [0, 250000, 500000, 750000, 1000000, 1250000, 1500000, 1750000];
+      const homeTicks = state.scale === "log" ? hm.logTicks : hm.linTicks;
       const fmtTick = (v) => v === 0
         ? "$0"
         : (v >= 1e6
-          ? "$" + (v / 1e6).toFixed(v % 1e6 === 0 ? 1 : 2).replace(/0$/, "").replace(/\.$/, "") + "M"
+          ? "$" + (v / 1e6).toFixed(v % 1e6 === 0 ? 1 : 2).replace(/\.0$/, "").replace(/0$/, "").replace(/\.$/, "") + "M"
           : "$" + Math.round(v / 1000) + "k");
 
       const xTicks = state.flipped ? homeTicks : wageTicks;
@@ -583,7 +660,7 @@ __PAGES_NAV__
 
       // X Grid & Ticks
       xTicks.forEach((v) => {
-        const x = PAD.left + (state.flipped ? normHome(v) : normWage(v)) * PW;
+        const x = PAD.left + (state.flipped ? normHomeFor(v, state.homeType) : normWage(v)) * PW;
         el("line", {
           x1: x, y1: PAD.top, x2: x, y2: PAD.top + PH,
           stroke: "var(--border)", "stroke-width": "1", "stroke-dasharray": "3,4", opacity: "0.65"
@@ -597,7 +674,7 @@ __PAGES_NAV__
 
       // Y Grid & Ticks
       yTicks.forEach((v) => {
-        const y = PAD.top + PH - (state.flipped ? normWage(v) : normHome(v)) * PH;
+        const y = PAD.top + PH - (state.flipped ? normWage(v) : normHomeFor(v, state.homeType)) * PH;
         el("line", {
           x1: PAD.left, y1: y, x2: PAD.left + PW, y2: y,
           stroke: "var(--border)", "stroke-width": "1", "stroke-dasharray": "3,4", opacity: "0.65"
@@ -613,7 +690,7 @@ __PAGES_NAV__
       el("line", { x1: PAD.left, y1: PAD.top + PH, x2: PAD.left + PW, y2: PAD.top + PH, stroke: "var(--border)", "stroke-width": "1.2" }, axesLayer);
       el("line", { x1: PAD.left, y1: PAD.top, x2: PAD.left, y2: PAD.top + PH, stroke: "var(--border)", "stroke-width": "1.2" }, axesLayer);
 
-      const homeAxisTitle = state.scale === "log" ? meta.homeTitleLog : meta.homeTitleLin;
+      const homeAxisTitle = `${hm.label} Price ${state.scale === "log" ? meta.homeSuffixLog : meta.homeSuffixLin}`;
 
       const xTitle = el("text", {
         x: PAD.left + PW / 2, y: H - 10, "text-anchor": "middle",
@@ -628,24 +705,19 @@ __PAGES_NAV__
       }, axesLayer);
       yTitle.textContent = state.flipped ? meta.wageTitle : homeAxisTitle;
 
-      // Affordability Ratio Rays (3x, 5x, 8x, 10x) drawn at target orientation
-      const targetX = (w, h) => PAD.left + (state.flipped ? normHome(h) : normWage(w)) * PW;
-      const targetY = (w, h) => PAD.top + PH - (state.flipped ? normWage(w) : normHome(h)) * PH;
+      // Affordability Ratio Rays drawn at target orientation & home-type scale
+      const targetX = (w, h) => PAD.left + (state.flipped ? normHomeFor(h, state.homeType) : normWage(w)) * PW;
+      const targetY = (w, h) => PAD.top + PH - (state.flipped ? normWage(w) : normHomeFor(h, state.homeType)) * PH;
+      const minH = state.scale === "log" ? hm.logMin : hm.linMin;
+      const maxHBound = state.scale === "log" ? hm.logMax : hm.linMax;
 
-      const ratios = [
-        { k: 3,  label: "3× Affordable" },
-        { k: 5,  label: "5× Stretched" },
-        { k: 8,  label: "8× Severely Priced" },
-        { k: 10, label: "10×" },
-      ];
-
-      ratios.forEach(({ k, label }) => {
+      hm.rays.forEach(({ k, label }) => {
         const pts = [];
         const steps = 40;
         for (let i = 0; i <= steps; i++) {
           const w = W_MIN + (i / steps) * (W_MAX - W_MIN);
           const h = w * k;
-          if (h >= (state.scale === "log" ? H_MIN_LOG : 0) && h <= (state.scale === "log" ? H_MAX_LOG : H_MAX_LIN) * 1.04) {
+          if (h >= minH && h <= maxHBound * 1.04) {
             pts.push(`${targetX(w, h).toFixed(1)},${targetY(w, h).toFixed(1)}`);
           }
         }
@@ -659,7 +731,7 @@ __PAGES_NAV__
             opacity: "0.34",
           }, raysLayer);
 
-          const maxH = state.scale === "log" ? H_MAX_LOG * 0.93 : H_MAX_LIN * 0.95;
+          const maxH = maxHBound * (state.scale === "log" ? 0.93 : 0.95);
           const maxW = W_MAX - 12000;
           const lw = Math.min(maxW, maxH / k);
           const lh = lw * k;
@@ -739,17 +811,22 @@ __PAGES_NAV__
       return state.region === "ALL" || m.region === state.region;
     }
 
-    function updateBasisCopy() {
+    function updateHeaderCopy() {
       const meta = BASIS_META[state.basis];
+      const hm = HOME_META[state.homeType];
       document.getElementById("basisExplain").textContent = meta.explain;
-      document.getElementById("inspWageHdr").textContent = meta.inspWageHdr;
-      document.getElementById("inspHomeHdr").textContent = meta.inspHomeHdr;
-      document.getElementById("inspRatioHdr").textContent = meta.inspRatioHdr;
-      document.getElementById("sparkTitle").textContent = meta.sparkTitle;
+      document.getElementById("tblWageHdr").textContent = meta.tblWageHdr;
+      document.getElementById("tblHomeHdr").textContent = hm.label;
+      document.getElementById("tblRatioHdr").textContent = meta.tblRatioHdr;
+      document.getElementById("subChartCaption").textContent = state.subMetric === "price"
+        ? `${hm.label} Price (2011–2026)`
+        : `${hm.shortLabel} Price ÷ Wage (2011–2026)`;
+      document.getElementById("subChartUnit").textContent = state.subMetric === "price"
+        ? meta.short
+        : (state.basis === "ex_housing_rpp" ? "Ex-Housing Multiple" : "Years of Tech Wage");
     }
 
     function syncBubbleOrder() {
-      // Keep large bubbles behind small bubbles, and pinned bubbles on top (only called when pins change, never during hover)
       const ordered = [...PANEL.markets].sort((a, b) => {
         const ap = state.pins.has(a.market) ? 1 : 0;
         const bp = state.pins.has(b.market) ? 1 : 0;
@@ -759,17 +836,31 @@ __PAGES_NAV__
       ordered.forEach((m) => bubblesLayer.appendChild(marketNodes[m.market].g));
     }
 
+    function syncPinControls() {
+      const clr = document.getElementById("clearPinsBtn");
+      document.getElementById("pinCount").textContent = String(state.pins.size);
+      clr.classList.toggle("hidden", state.pins.size === 0);
+    }
+
+    function activeCompareMarkets() {
+      const names = state.pins.size > 0 ? [...state.pins] : state.previewList;
+      return names
+        .map((name) => PANEL.markets.find((m) => m.market === name))
+        .filter(Boolean);
+    }
+
     function renderFrame() {
       const yrDisplay = Math.round(state.t);
       const fx = interpSeries(PANEL.cad_per_usd, state.t);
+      const hm = HOME_META[state.homeType];
 
       wmYear.textContent = String(yrDisplay);
       if (state.basis === "nominal") {
-        wmEra.textContent = `${getEra(state.t)} · Market FX: 1 USD = ${fx.toFixed(2)} CAD`;
+        wmEra.textContent = `${hm.label} · ${getEra(state.t)} · FX 1 USD = ${fx.toFixed(2)} CAD`;
       } else if (state.basis === "real_ppp") {
-        wmEra.textContent = `${getEra(state.t)} · Constant 2026 Int'l $ · PPP ${PANEL.ca_ppp_2026.toFixed(2)} CAD`;
+        wmEra.textContent = `${hm.label} · ${getEra(state.t)} · 2026 Int'l $ (PPP ${PANEL.ca_ppp_2026.toFixed(2)})`;
       } else {
-        wmEra.textContent = `${getEra(state.t)} · Ex-Housing Local RPP Adjusted (Zero Double-Counting)`;
+        wmEra.textContent = `${hm.label} · ${getEra(state.t)} · Ex-Housing Regional RPP`;
       }
 
       const hasPins = state.pins.size > 0;
@@ -792,8 +883,8 @@ __PAGES_NAV__
         }
         node.g.style.display = "";
 
-        const cx = pxX(pt.x, pt.y);
-        const cy = pxY(pt.x, pt.y);
+        const cx = pxX(pt.x, pt.nh);
+        const cy = pxY(pt.x, pt.nh);
         const r = rScale(pt.wf);
         node.cx = cx;
         node.cy = cy;
@@ -835,7 +926,7 @@ __PAGES_NAV__
           const pts = [];
           for (let i = 0; i <= maxIdx; i++) {
             const bp = blendedPoint(m.data[i]);
-            pts.push(`${pxX(bp.x, bp.y).toFixed(1)},${pxY(bp.x, bp.y).toFixed(1)}`);
+            pts.push(`${pxX(bp.x, bp.nh).toFixed(1)},${pxY(bp.x, bp.nh).toFixed(1)}`);
           }
           pts.push(`${cx.toFixed(1)},${cy.toFixed(1)}`);
           node.trailPath.setAttribute("d", "M " + pts.join(" L "));
@@ -847,8 +938,8 @@ __PAGES_NAV__
             [2011, 2016, 2022].forEach((my) => {
               if (my <= Math.floor(state.t) && my < Math.round(state.t)) {
                 const bp = blendedPoint(m.data[my - 2011]);
-                const mx = pxX(bp.x, bp.y);
-                const myp = pxY(bp.x, bp.y);
+                const mx = pxX(bp.x, bp.nh);
+                const myp = pxY(bp.x, bp.nh);
                 el("circle", {
                   cx: mx.toFixed(1), cy: myp.toFixed(1), r: "3.2",
                   fill: node.color, stroke: "var(--card)", "stroke-width": "1.2", opacity: "0.9"
@@ -869,95 +960,255 @@ __PAGES_NAV__
       });
 
       document.getElementById("yearSlider").value = state.t.toFixed(2);
-      renderInspector();
+      renderComparison();
     }
 
-    function renderInspector() {
-      const m = PANEL.markets.find((x) => x.market === state.focusedMarket) || PANEL.markets[0];
-      const pt = interpMarket(m, state.t);
-      const d11 = m.data[0];
-      const p11 = blendedPoint(d11);
-      const ratioKey = state.basis === "ex_housing_rpp" ? "rr" : "r";
-      const peakPt = m.data.reduce((best, d) => (d[ratioKey] > best[ratioKey] ? d : best), m.data[0]);
+    function renderComparison() {
+      const markets = activeCompareMarkets();
       const yrDisplay = Math.round(state.t);
+      const isUserPins = state.pins.size > 0;
 
-      document.getElementById("inspDot").style.background = REGION_COLORS[m.region];
-      document.getElementById("inspTitle").textContent = m.market;
-      const rankLabel = m.rank === 1 ? "CBRE #1 (Bay Area split)" : `CBRE #${m.rank}`;
-      document.getElementById("inspBadge").textContent = `${m.region} · ${rankLabel}`;
-      document.getElementById("inspRppPill").textContent = `Ex-Housing RPP: ${m.rpp_ex.toFixed(1)} (All-Items: ${m.rpp_all.toFixed(1)})`;
       document.querySelectorAll(".inspYr").forEach((s) => (s.textContent = String(yrDisplay)));
-
-      const wPct = ((pt.x - p11.x) / p11.x) * 100;
-      const hPct = ((pt.y - p11.y) / p11.y) * 100;
-      const wfPct = ((pt.wf - d11.wf) / d11.wf) * 100;
-
-      document.getElementById("inspWage").textContent = fmtMoney(pt.x);
-      document.getElementById("inspWageDelta").textContent = `${wPct >= 0 ? "+" : ""}${wPct.toFixed(1)}% vs 2011`;
-
-      document.getElementById("inspHome").textContent = fmtMoney(pt.y);
-      document.getElementById("inspHomeDelta").textContent = `${hPct >= 0 ? "+" : ""}${hPct.toFixed(1)}% vs 2011`;
-
-      document.getElementById("inspRatio").textContent = pt.ratio.toFixed(2) + "×";
-      document.getElementById("inspRatioPeak").textContent = `Peak ${peakPt[ratioKey].toFixed(2)}× (${peakPt.y})`;
-
-      document.getElementById("inspWf").textContent = Math.round(pt.wf).toLocaleString("en-US");
-      document.getElementById("inspWfDelta").textContent = `${wfPct >= 0 ? "+" : ""}${wfPct.toFixed(0)}% vs 2011`;
-
-      const localEl = document.getElementById("inspLocalNote");
-      if (m.currency === "CAD") {
-        localEl.textContent = `Nominal CAD (${yrDisplay}): ${fmtCAD(pt.wl)} wage · ${fmtCAD(pt.hl)} home`;
-      } else if (state.basis === "ex_housing_rpp") {
-        localEl.textContent = `Raw Price/Wage: ${pt.rawRatio.toFixed(2)}× · Ex-Housing RPP ${m.rpp_ex.toFixed(1)}`;
+      const hintEl = document.getElementById("compareHint");
+      if (isUserPins) {
+        hintEl.textContent = `${markets.length} selected · Click bubbles above to add or remove`;
+      } else if (markets.length > 0) {
+        hintEl.textContent = "Sample comparison · Click any bubble above to pick your own cities";
       } else {
-        localEl.textContent = `2011 ratio: ${d11[ratioKey].toFixed(2)}× → 2026: ${m.data[15][ratioKey].toFixed(2)}×`;
+        hintEl.textContent = "Click any bubble above to add cities";
+      }
+      document.getElementById("compareClearBtn").classList.toggle("hidden", markets.length === 0);
+
+      const emptyEl = document.getElementById("compareEmpty");
+      const tableEl = document.getElementById("compareTable");
+      const tbody = document.getElementById("compareTableBody");
+      const footEl = document.getElementById("compareFootnote");
+      const subSvg = document.getElementById("compareSvg");
+
+      emptyEl.classList.toggle("hidden", markets.length > 0);
+      tableEl.classList.toggle("hidden", markets.length === 0);
+
+      subSvg.innerHTML = "";
+      if (markets.length === 0) {
+        tbody.innerHTML = "";
+        footEl.textContent = "";
+        const SW = 460, SH = 225;
+        el("rect", {
+          x: 1, y: 1, width: SW - 2, height: SH - 2, rx: 8,
+          fill: "var(--content)", "fill-opacity": "0.45",
+          stroke: "var(--border)", "stroke-dasharray": "4,4"
+        }, subSvg);
+        const msg = el("text", {
+          x: SW / 2, y: SH / 2 + 4, "text-anchor": "middle",
+          fill: "var(--muted-foreground)", "font-size": "12"
+        }, subSvg);
+        msg.textContent = "Click bubbles in the main chart to plot cities here";
+        return;
       }
 
-      // Draw 15-year ratio sparkline
-      const sp = document.getElementById("sparkSvg");
-      sp.innerHTML = "";
-      const SW = 560, SH = 72, spL = 36, spR = 16, spT = 10, spB = 20;
-      const vals = m.data.map((d) => blendedPoint(d).ratio);
-      const minR = Math.max(0, Math.min(...vals) - 0.6);
-      const maxR = Math.max(...vals) + 0.6;
-      const sx = (yr) => spL + ((yr - 2011) / 15) * (SW - spL - spR);
-      const sy = (val) => spT + (SH - spT - spB) * (1 - (val - minR) / (maxR - minR));
-      const col = REGION_COLORS[m.region];
-
-      [minR + (maxR - minR) * 0.2, maxR - (maxR - minR) * 0.15].forEach((rv) => {
-        const yv = sy(rv);
-        el("line", { x1: spL, y1: yv, x2: SW - spR, y2: yv, stroke: "var(--border)", "stroke-dasharray": "3,3" }, sp);
-        const tl = el("text", { x: spL - 5, y: yv + 4, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": "12", class: "tab-nums" }, sp);
-        tl.textContent = rv.toFixed(1) + "×";
+      // Build series data & colors for each selected city
+      const series = markets.map((m, idx) => {
+        const color = COMPARE_PALETTE[idx % COMPARE_PALETTE.length];
+        const pts = m.data.map((d) => {
+          const bp = blendedPoint(d);
+          return {
+            y: d.y,
+            val: state.subMetric === "price" ? bp.y : bp.ratio,
+          };
+        });
+        const cur = interpMarket(m, state.t);
+        const curVal = state.subMetric === "price" ? cur.y : cur.ratio;
+        const p11 = blendedPoint(m.data[0]);
+        return { m, color, pts, cur, curVal, p11 };
       });
 
-      const fullPts = m.data.map((d, i) => `${sx(d.y).toFixed(1)},${sy(vals[i]).toFixed(1)}`).join(" ");
-      el("polyline", { points: fullPts, fill: "none", stroke: "var(--border)", "stroke-width": "2" }, sp);
+      // Render compact side-by-side over-time SVG (460 x 225)
+      const SW = 460, SH = 225;
+      const mL = 54, mR = 92, mT = 16, mB = 26;
+      const pW = SW - mL - mR;
+      const pH = SH - mT - mB;
 
-      const curPts = [];
-      for (let i = 0; i <= Math.floor(state.t) - 2011; i++) {
-        curPts.push(`${sx(m.data[i].y).toFixed(1)},${sy(vals[i]).toFixed(1)}`);
+      const allVals = series.flatMap((s) => s.pts.map((p) => p.val));
+      const rawMax = Math.max(...allVals);
+      const rawMin = Math.min(...allVals);
+
+      let yMin, yMax, yTicks;
+      if (state.subMetric === "price") {
+        yMin = 0;
+        const step = rawMax > 1300000 ? 400000 : rawMax > 750000 ? 250000 : rawMax > 400000 ? 150000 : 100000;
+        yMax = Math.ceil((rawMax * 1.08) / step) * step;
+        yTicks = [];
+        for (let v = 0; v <= yMax; v += step) yTicks.push(v);
+      } else {
+        yMin = 0;
+        const step = rawMax > 12 ? 4 : rawMax > 6 ? 2 : 1;
+        yMax = Math.max(step * 2, Math.ceil((rawMax * 1.1) / step) * step);
+        yTicks = [];
+        for (let v = 0; v <= yMax; v += step) yTicks.push(v);
       }
-      curPts.push(`${sx(state.t).toFixed(1)},${sy(pt.ratio).toFixed(1)}`);
-      el("polyline", { points: curPts.join(" "), fill: "none", stroke: col, "stroke-width": "2.6", "stroke-linecap": "round" }, sp);
 
-      el("circle", { cx: sx(state.t).toFixed(1), cy: sy(pt.ratio).toFixed(1), r: "4.5", fill: col, stroke: "var(--card)", "stroke-width": "1.6" }, sp);
+      const sx = (yr) => mL + ((yr - 2011) / 15) * pW;
+      const sy = (val) => mT + pH - ((val - yMin) / (yMax - yMin)) * pH;
 
-      [2011, 2016, 2022, 2026].forEach((yr) => {
-        const tx = el("text", { x: sx(yr), y: SH - 3, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "12", class: "tab-nums" }, sp);
+      // Horizontal gridlines & Y ticks
+      yTicks.forEach((v) => {
+        const y = sy(v);
+        el("line", {
+          x1: mL, y1: y, x2: mL + pW, y2: y,
+          stroke: "var(--border)", "stroke-width": "1", "stroke-dasharray": "3,3", opacity: "0.6"
+        }, subSvg);
+        const tl = el("text", {
+          x: mL - 7, y: y + 4, "text-anchor": "end",
+          fill: "var(--muted-foreground)", "font-size": "11", class: "tab-nums"
+        }, subSvg);
+        tl.textContent = state.subMetric === "price"
+          ? (v === 0 ? "$0" : fmtCompact(v))
+          : v.toFixed(0) + "×";
+      });
+
+      // X-axis baseline & year ticks
+      el("line", { x1: mL, y1: mT + pH, x2: mL + pW, y2: mT + pH, stroke: "var(--border)", "stroke-width": "1.1" }, subSvg);
+      [2011, 2014, 2017, 2020, 2023, 2026].forEach((yr) => {
+        const x = sx(yr);
+        const tx = el("text", {
+          x, y: SH - 6, "text-anchor": "middle",
+          fill: "var(--muted-foreground)", "font-size": "11", class: "tab-nums"
+        }, subSvg);
         tx.textContent = String(yr);
       });
+
+      // Playhead vertical line
+      const phX = sx(state.t);
+      el("line", {
+        x1: phX.toFixed(1), y1: mT, x2: phX.toFixed(1), y2: mT + pH,
+        stroke: "var(--muted-foreground)", "stroke-width": "1", "stroke-dasharray": "3,3", opacity: "0.55"
+      }, subSvg);
+
+      // Draw each city's trajectory
+      const endLabels = [];
+      const maxIdx = Math.floor(state.t) - 2011;
+      series.forEach((s) => {
+        const fullPts = s.pts.map((p) => `${sx(p.y).toFixed(1)},${sy(p.val).toFixed(1)}`).join(" ");
+        el("polyline", {
+          points: fullPts, fill: "none", stroke: s.color,
+          "stroke-width": "1.6", opacity: "0.24"
+        }, subSvg);
+
+        const curPts = [];
+        for (let i = 0; i <= maxIdx; i++) {
+          curPts.push(`${sx(s.pts[i].y).toFixed(1)},${sy(s.pts[i].val).toFixed(1)}`);
+        }
+        curPts.push(`${phX.toFixed(1)},${sy(s.curVal).toFixed(1)}`);
+        el("polyline", {
+          points: curPts.join(" "), fill: "none", stroke: s.color,
+          "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round"
+        }, subSvg);
+
+        el("circle", {
+          cx: phX.toFixed(1), cy: sy(s.curVal).toFixed(1), r: "4",
+          fill: s.color, stroke: "var(--card)", "stroke-width": "1.5"
+        }, subSvg);
+
+        const endVal = s.pts[15].val;
+        endLabels.push({
+          text: s.m.short,
+          color: s.color,
+          rawY: sy(endVal),
+          y: sy(endVal),
+        });
+      });
+
+      // De-overlap right-hand end labels
+      endLabels.sort((a, b) => a.rawY - b.rawY);
+      const minGap = 13;
+      for (let i = 1; i < endLabels.length; i++) {
+        if (endLabels[i].y - endLabels[i - 1].y < minGap) {
+          endLabels[i].y = endLabels[i - 1].y + minGap;
+        }
+      }
+      if (endLabels.length > 0 && endLabels[endLabels.length - 1].y > mT + pH) {
+        endLabels[endLabels.length - 1].y = mT + pH;
+        for (let i = endLabels.length - 2; i >= 0; i--) {
+          if (endLabels[i + 1].y - endLabels[i].y < minGap) {
+            endLabels[i].y = endLabels[i + 1].y - minGap;
+          }
+        }
+      }
+      endLabels.forEach((lbl) => {
+        const clampedY = Math.max(mT + 8, Math.min(mT + pH + 2, lbl.y));
+        const txt = el("text", {
+          x: mL + pW + 7, y: (clampedY + 3.5).toFixed(1),
+          fill: lbl.color, "font-size": "11", "font-weight": "600"
+        }, subSvg);
+        txt.textContent = lbl.text;
+      });
+
+      // Render simplified city numbers table on right
+      tbody.innerHTML = series.map((s) => {
+        const wPct = ((s.cur.x - s.p11.x) / s.p11.x) * 100;
+        const hPct = ((s.cur.y - s.p11.y) / s.p11.y) * 100;
+        const wSign = wPct >= 0 ? "+" : "";
+        const hSign = hPct >= 0 ? "+" : "";
+        const ratioColor = s.cur.ratio < 3.5
+          ? "var(--success)"
+          : s.cur.ratio <= 5.5
+            ? "var(--warning)"
+            : "var(--error)";
+        return `
+          <tr class="hover:bg-[var(--content)]/50 transition-colors">
+            <td class="py-2 pr-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}"></span>
+                <div class="min-w-0">
+                  <div class="font-semibold text-[var(--foreground)] truncate">${s.m.short}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">${s.m.region}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-2 px-2 text-right">
+              <div class="font-medium text-[var(--foreground)]">${fmtMoney(s.cur.x)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${wSign}${wPct.toFixed(0)}% vs '11</div>
+            </td>
+            <td class="py-2 px-2 text-right">
+              <div class="font-medium text-[var(--foreground)]">${fmtMoney(s.cur.y)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${hSign}${hPct.toFixed(0)}% vs '11</div>
+            </td>
+            <td class="py-2 pl-2 pr-1 text-right">
+              <div class="font-bold" style="color:${ratioColor}">${s.cur.ratio.toFixed(1)}×</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${s.p11.ratio.toFixed(1)}× in '11</div>
+            </td>
+            <td class="py-2 text-right">
+              <button data-remove-market="${s.m.market.replace(/"/g, "&quot;")}" class="remove-city-btn w-5 h-5 inline-flex items-center justify-center rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Remove ${s.m.short}">×</button>
+            </td>
+          </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".remove-city-btn").forEach((btn) => {
+        btn.addEventListener("click", () => removeComparedCity(btn.dataset.removeMarket));
+      });
+
+      const hm = HOME_META[state.homeType];
+      const meta = BASIS_META[state.basis];
+      footEl.textContent = `${yrDisplay} values shown in ${meta.short} · ${hm.label} prices · % change vs. 2011.`;
+    }
+
+    function removeComparedCity(market) {
+      if (state.pins.size > 0) {
+        state.pins.delete(market);
+        if (state.pins.size === 0) state.previewList = [];
+        syncBubbleOrder();
+        syncPinControls();
+        renderFrame();
+      } else {
+        state.previewList = state.previewList.filter((name) => name !== market);
+        renderComparison();
+      }
     }
 
     // Compact self-dismissing hover pill with geometric SVG hit-testing
-    // (avoids dropped mouseleave events during animation & hides automatically when moving bubbles drift away)
     const tooltip = document.getElementById("tooltip");
     const plotWrap = document.getElementById("plotWrap");
-    let lastPointer = null; // { clientX, clientY } while pointer is inside plotWrap
-
-    const fmtCompact = (n) => n >= 1e6
-      ? "$" + (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M"
-      : "$" + Math.round(n / 1000) + "k";
+    let lastPointer = null;
 
     function hitTestBubble(clientX, clientY) {
       const rect = svg.getBoundingClientRect();
@@ -966,7 +1217,6 @@ __PAGES_NAV__
       const sy = ((clientY - rect.top) / rect.height) * H;
       if (sx < 0 || sx > W || sy < 0 || sy > H) return null;
 
-      // Prefer pinned bubbles, then smaller bubbles on top
       let best = null;
       let bestScore = Infinity;
       for (const m of PANEL.markets) {
@@ -989,11 +1239,12 @@ __PAGES_NAV__
 
     function updateTooltipPill(m, clientX, clientY) {
       const pt = interpMarket(m, state.t);
+      const noun = HOME_META[state.homeType].noun;
       document.getElementById("ttDot").style.background = REGION_COLORS[m.region];
       document.getElementById("ttName").textContent = m.short;
       document.getElementById("ttStats").textContent = state.flipped
-        ? `${fmtCompact(pt.y)} home · ${fmtCompact(pt.x)} wage`
-        : `${fmtCompact(pt.x)} wage · ${fmtCompact(pt.y)} home`;
+        ? `${fmtCompact(pt.y)} ${noun} · ${fmtCompact(pt.x)} wage`
+        : `${fmtCompact(pt.x)} wage · ${fmtCompact(pt.y)} ${noun}`;
       document.getElementById("ttRatio").textContent = pt.ratio.toFixed(2) + "×";
       tooltip.classList.remove("hidden");
 
@@ -1025,7 +1276,6 @@ __PAGES_NAV__
       if (hit) {
         const changed = state.hoveredMarket !== hit.market;
         state.hoveredMarket = hit.market;
-        state.focusedMarket = hit.market;
         updateTooltipPill(hit, lastPointer.clientX, lastPointer.clientY);
         if (changed && !fromFrame) renderFrame();
       } else {
@@ -1054,37 +1304,23 @@ __PAGES_NAV__
       if (clearHover()) renderFrame();
     }, { passive: true });
 
-    // Metro Quick-Pin Chips
-    function renderMetroChips() {
-      const wrap = document.getElementById("metroChips");
-      wrap.innerHTML = "";
-      PANEL.markets.forEach((m) => {
-        const pinned = state.pins.has(m.market);
-        const btn = document.createElement("button");
-        btn.className = `text-xs px-2 py-1 rounded-md border transition-colors inline-flex items-center gap-1.5 ${pinned ? "pill-active font-semibold" : "pill-idle"}`;
-        btn.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${pinned ? "var(--primary-foreground)" : REGION_COLORS[m.region]}"></span>${m.short}`;
-        btn.addEventListener("click", () => togglePin(m.market));
-        btn.addEventListener("mouseenter", () => {
-          state.focusedMarket = m.market;
-          renderInspector();
-        });
-        wrap.appendChild(btn);
-      });
-
-      const clr = document.getElementById("clearPinsBtn");
-      document.getElementById("pinCount").textContent = String(state.pins.size);
-      clr.classList.toggle("hidden", state.pins.size === 0);
-    }
-
     function togglePin(market) {
       if (state.pins.has(market)) {
         state.pins.delete(market);
+        if (state.pins.size === 0) state.previewList = [];
       } else {
         state.pins.add(market);
-        state.focusedMarket = market;
       }
       syncBubbleOrder();
-      renderMetroChips();
+      syncPinControls();
+      renderFrame();
+    }
+
+    function clearAllSelections() {
+      state.pins.clear();
+      state.previewList = [];
+      syncBubbleOrder();
+      syncPinControls();
       renderFrame();
     }
 
@@ -1093,6 +1329,29 @@ __PAGES_NAV__
       document.getElementById("playIcon").textContent = val ? "❚❚" : "▶";
       document.getElementById("playText").textContent = val ? "Pause" : (state.t >= 2025.98 ? "Replay" : "Play");
     }
+
+    function setHomeType(nextType) {
+      if (nextType === state.homeType) return;
+      state.prevHomeType = state.homeType;
+      state.homeType = nextType;
+      state.homeMorphStart = performance.now();
+      state.homeBlend = 0;
+
+      document.querySelectorAll(".hometype-btn").forEach((b) => {
+        const active = b.dataset.hometype === nextType;
+        b.classList.toggle("basis-active", active);
+        b.classList.toggle("basis-idle", !active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      updateHeaderCopy();
+      drawAxesAndRays();
+      renderFrame();
+    }
+
+    document.querySelectorAll(".hometype-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setHomeType(btn.dataset.hometype));
+    });
 
     function setBasis(nextBasis) {
       if (nextBasis === state.basis) return;
@@ -1108,13 +1367,27 @@ __PAGES_NAV__
         b.setAttribute("aria-selected", active ? "true" : "false");
       });
 
-      updateBasisCopy();
+      updateHeaderCopy();
       drawAxesAndRays();
       renderFrame();
     }
 
     document.querySelectorAll(".basis-btn").forEach((btn) => {
       btn.addEventListener("click", () => setBasis(btn.dataset.basis));
+    });
+
+    document.querySelectorAll(".submetric-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.subMetric = btn.dataset.submetric;
+        document.querySelectorAll(".submetric-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("pill-active", active);
+          b.classList.toggle("pill-idle", !active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        updateHeaderCopy();
+        renderComparison();
+      });
     });
 
     // Playback & filter bindings
@@ -1210,14 +1483,17 @@ __PAGES_NAV__
       btn.addEventListener("click", () => setTrailMode(btn.dataset.trail));
     });
 
-    document.getElementById("clearPinsBtn").addEventListener("click", () => {
+    document.getElementById("clearPinsBtn").addEventListener("click", clearAllSelections);
+    document.getElementById("compareClearBtn").addEventListener("click", clearAllSelections);
+    document.getElementById("restorePreviewBtn").addEventListener("click", () => {
       state.pins.clear();
+      state.previewList = [...DEFAULT_PREVIEW];
       syncBubbleOrder();
-      renderMetroChips();
+      syncPinControls();
       renderFrame();
     });
 
-    // Keyboard shortcuts: Space to play/pause, 1/2/3 to switch PPP basis, F to flip axes, Esc to dismiss popover
+    // Keyboard shortcuts: Space play/pause, 1/2/3 PPP basis, H home type, F flip axes, Esc dismiss popover
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         lastPointer = null;
@@ -1235,12 +1511,14 @@ __PAGES_NAV__
         setBasis("real_ppp");
       } else if (e.key === "3") {
         setBasis("ex_housing_rpp");
+      } else if (e.key === "h" || e.key === "H") {
+        setHomeType(state.homeType === "detached" ? "condo" : "detached");
       } else if (e.key === "f" || e.key === "F") {
         toggleFlipAxes();
       }
     });
 
-    // Smooth requestAnimationFrame loop (handles timeline playback, basis/flip morphing, & drift hit-test)
+    // Smooth requestAnimationFrame loop
     let lastTs = null;
     const BASE_YEARS_PER_SEC = 1.15;
 
@@ -1259,6 +1537,17 @@ __PAGES_NAV__
           state.basisMorphStart = null;
           state.basisBlend = 1;
           state.prevBasis = state.basis;
+        }
+      }
+
+      if (state.homeMorphStart !== null) {
+        const raw = Math.min(1, (ts - state.homeMorphStart) / state.homeMorphDur);
+        state.homeBlend = 1 - Math.pow(1 - raw, 3);
+        needsRender = true;
+        if (raw >= 1) {
+          state.homeMorphStart = null;
+          state.homeBlend = 1;
+          state.prevHomeType = state.homeType;
         }
       }
 
@@ -1294,10 +1583,10 @@ __PAGES_NAV__
 
     // Init
     syncScaleLabels();
-    updateBasisCopy();
+    updateHeaderCopy();
     drawAxesAndRays();
     syncBubbleOrder();
-    renderMetroChips();
+    syncPinControls();
     renderFrame();
     requestAnimationFrame(tick);
   </script>
@@ -1410,7 +1699,19 @@ def main() -> None:
                 "rpp_all": m["rpp_all"],
                 "rpp_ex": m["rpp_ex"],
                 "rows": [
-                    [d["w"], d["h"], d["wl"], d["hl"], d["wp"], d["hp"], d["wr"], d["wf"]]
+                    [
+                        d["w"],
+                        d["wl"],
+                        d["hd"],
+                        d["hdl"],
+                        d["hdp"],
+                        d["hc"],
+                        d["hcl"],
+                        d["hcp"],
+                        d["wp"],
+                        d["wr"],
+                        d["wf"],
+                    ]
                     for d in m["data"]
                 ],
             }
@@ -1436,4 +1737,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

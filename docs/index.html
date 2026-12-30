@@ -117,24 +117,40 @@
         </p>
       </div>
       <p class="text-xs text-[var(--muted-foreground)] mt-2.5">
-        Bubble size = tech workforce · Diagonal rays = home-price-to-wage multiples · Click any bubble or chip to pin its 15-year trail.
+        Bubble size = tech workforce · Diagonal rays = home-price-to-wage multiples · Click any bubble to select cities for comparison below.
       </p>
     </div>
 
-    <!-- 3-Way Price & PPP Basis Selector Bar -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-      <div class="flex items-center gap-1.5 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto whitespace-nowrap shrink-0" role="tablist" aria-label="Price and PPP adjustment basis">
-        <button data-basis="nominal" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
-          1. Nominal USD (Market FX)
-        </button>
-        <button data-basis="real_ppp" role="tab" aria-selected="true" class="basis-btn basis-active text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
-          2. Real 2026 Int'l $ (PPP + CPI)
-        </button>
-        <button data-basis="ex_housing_rpp" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
-          3. Ex-Housing Regional PPP
-        </button>
+    <!-- Home Type + 3-Way Price & PPP Basis Selector Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 space-y-2">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <!-- Home Type Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs font-medium text-[var(--muted-foreground)] hidden sm:inline">Home Type</span>
+          <div class="flex items-center gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] whitespace-nowrap" role="tablist" aria-label="Housing type">
+            <button data-hometype="detached" role="tab" aria-selected="true" class="hometype-btn basis-active text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+              Detached Home
+            </button>
+            <button data-hometype="condo" role="tab" aria-selected="false" class="hometype-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+              Condo / Apartment
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Way Price & PPP Basis Toggle -->
+        <div class="flex items-center gap-1 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto whitespace-nowrap shrink-0" role="tablist" aria-label="Price and PPP adjustment basis">
+          <button data-basis="nominal" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+            1. Nominal USD (Market FX)
+          </button>
+          <button data-basis="real_ppp" role="tab" aria-selected="true" class="basis-btn basis-active text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+            2. Real 2026 Int'l $ (PPP + CPI)
+          </button>
+          <button data-basis="ex_housing_rpp" role="tab" aria-selected="false" class="basis-btn basis-idle text-xs px-3 py-1.5 rounded-md border font-semibold transition-colors">
+            3. Ex-Housing Regional PPP
+          </button>
+        </div>
       </div>
-      <div id="basisExplain" class="text-xs text-[var(--muted-foreground)] leading-snug lg:text-right min-w-0"></div>
+      <div id="basisExplain" class="text-xs text-[var(--muted-foreground)] leading-snug"></div>
     </div>
 
     <!-- Main Chart Card -->
@@ -163,7 +179,7 @@
 
         <!-- Secondary View Controls -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="flipAxesBtn" class="px-2.5 py-1 rounded-md border font-medium transition-colors pill-idle" title="Swap Home Value and Tech Wage axes (Shortcut: F)">
+          <button id="flipAxesBtn" class="px-2.5 py-1 rounded-md border font-medium transition-colors pill-idle" title="Swap Home Price and Tech Wage axes (Shortcut: F)">
             ⇄ Flip Axes
           </button>
           <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden">
@@ -171,19 +187,19 @@
             <button id="scaleLog" class="px-2.5 py-1 font-medium transition-colors pill-idle border-0">Log Y</button>
           </div>
           <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden">
-            <button data-trail="pinned" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-active border-0">Pinned Trails</button>
+            <button data-trail="pinned" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-active border-0">Selected Trails</button>
             <button data-trail="all" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-idle border-0">All Trails</button>
             <button data-trail="off" class="trail-btn px-2.5 py-1 font-medium transition-colors pill-idle border-0">No Trails</button>
           </div>
           <button id="clearPinsBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors hidden">
-            Clear Pins (<span id="pinCount">0</span>)
+            Clear Selected (<span id="pinCount">0</span>)
           </button>
         </div>
       </div>
 
       <!-- SVG Plot Container -->
       <div class="relative w-full overflow-x-auto" id="plotWrap">
-        <svg id="bubbleChartSvg" viewBox="0 0 980 510" class="w-full min-w-[620px] h-auto block" role="img" aria-label="Animated bubble chart of Tech Salaries vs. Home Prices, North American Metros (2011 to 2026) with PPP basis toggle"></svg>
+        <svg id="bubbleChartSvg" viewBox="0 0 980 510" class="w-full min-w-[620px] h-auto block" role="img" aria-label="Animated bubble chart of Tech Salaries vs. Home Prices, North American Metros (2011 to 2026)"></svg>
 
         <!-- Floating Compact Hover Pill -->
         <div id="tooltip" class="hidden pointer-events-none absolute z-20 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[var(--card)] border border-[var(--border)] shadow-md px-3 py-1 text-xs tab-nums">
@@ -228,67 +244,57 @@
       </div>
     </div>
 
-    <!-- Bottom Grid: Market Spotlight Inspector + Quick-Pin Metro Strip -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-
-      <!-- Spotlight / Active Market Inspector -->
-      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="inspDot" class="w-3 h-3 rounded-full shrink-0" style="background: var(--chart-1)"></span>
-            <h2 id="inspTitle" class="text-sm font-semibold text-[var(--foreground)] truncate">Silicon Valley (San Jose)</h2>
-            <span id="inspBadge" class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">US Coastal · CBRE #1 (Bay Area split)</span>
-          </div>
-          <span id="inspRppPill" class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] tab-nums"></span>
+    <!-- Simplified Side-by-Side City Summary: Over-Time Subplot (Left) + Selected City Numbers (Right) -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <h2 id="compareTitle" class="text-sm font-semibold text-[var(--foreground)]">Selected Cities Over Time</h2>
+          <span id="compareHint" class="text-xs text-[var(--muted-foreground)]">
+            Preview · Click bubbles above to select cities
+          </span>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tab-nums">
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div class="text-[var(--muted-foreground)]"><span id="inspWageHdr">Wage</span> (<span class="inspYr">2011</span>)</div>
-            <div id="inspWage" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspWageDelta" class="text-[var(--muted-foreground)] mt-0.5"></div>
+        <div class="flex items-center gap-2 text-xs">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] overflow-hidden" role="tablist" aria-label="Subplot metric">
+            <button data-submetric="price" role="tab" aria-selected="true" class="submetric-btn px-2.5 py-1 font-medium transition-colors pill-active border-0">Home Price</button>
+            <button data-submetric="ratio" role="tab" aria-selected="false" class="submetric-btn px-2.5 py-1 font-medium transition-colors pill-idle border-0">Price / Wage</button>
           </div>
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div class="text-[var(--muted-foreground)]"><span id="inspHomeHdr">Home</span> (<span class="inspYr">2011</span>)</div>
-            <div id="inspHome" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspHomeDelta" class="text-[var(--muted-foreground)] mt-0.5"></div>
-          </div>
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div id="inspRatioHdr" class="text-[var(--muted-foreground)]">Price / Wage</div>
-            <div id="inspRatio" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspRatioPeak" class="text-[var(--muted-foreground)] mt-0.5"></div>
-          </div>
-          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2">
-            <div class="text-[var(--muted-foreground)]">Tech Workforce</div>
-            <div id="inspWf" class="text-sm font-bold text-[var(--foreground)] mt-0.5"></div>
-            <div id="inspWfDelta" class="text-[var(--muted-foreground)] mt-0.5"></div>
-          </div>
-        </div>
-
-        <!-- 15-Year Ratio Sparkline -->
-        <div class="pt-1">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] mb-1">
-            <span id="sparkTitle">15-Year Home-Price-to-Wage Ratio Trajectory (2011–2026)</span>
-            <span id="inspLocalNote" class="tab-nums"></span>
-          </div>
-          <svg id="sparkSvg" viewBox="0 0 560 72" class="w-full h-auto block"></svg>
+          <button id="compareClearBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+            Clear
+          </button>
         </div>
       </div>
 
-      <!-- Clickable Metro Chips to Pin / Compare Trails -->
-      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">Pin Markets to Compare Trails</h2>
-            <span class="text-xs text-[var(--muted-foreground)]">Click to toggle</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Compact Price / Ratio Over-Time Subplot -->
+        <div class="lg:col-span-6 min-w-0">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span id="subChartCaption">Detached Home Price (2011–2026)</span>
+            <span id="subChartUnit" class="tab-nums">Real 2026 Int'l $</span>
           </div>
-          <div id="metroChips" class="flex flex-wrap gap-1.5"></div>
+          <svg id="compareSvg" viewBox="0 0 460 225" class="w-full h-auto block" role="img" aria-label="Selected cities home price or ratio over time, 2011 to 2026"></svg>
         </div>
-        <div class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed space-y-1">
-          <div><strong class="text-[var(--foreground)]">PPP &amp; Inflation Bases:</strong></div>
-          <div><strong>1. Nominal USD:</strong> Annual Bank of Canada market CAD/USD FX (0.99 → 1.42).</div>
-          <div><strong>2. Real 2026 Int'l $:</strong> Deflated to 2026 domestic dollars via BLS CPI-U / StatCan CPI, then converted via World Bank/OECD Household Consumption PPP (1.25 CAD/Int'l $).</div>
-          <div><strong>3. Ex-Housing Regional PPP:</strong> Real 2026 wages divided by non-housing local prices (BEA 2024 MARPP ex-rent via Geary identity; StatCan 18-10-0003-01 ex-shelter), keeping home prices unadjusted.</div>
+
+        <!-- Right: Simplified City Numbers Table -->
+        <div class="lg:col-span-6 min-w-0 overflow-x-auto">
+          <div id="compareEmpty" class="hidden rounded-lg border border-dashed border-[var(--border)] bg-[var(--content)]/50 px-4 py-8 text-center text-xs text-[var(--muted-foreground)] space-y-2">
+            <div>Click any bubble in the plot above to add cities here for comparison.</div>
+            <button id="restorePreviewBtn" class="text-[var(--primary)] underline underline-offset-2 hover:opacity-80 font-medium">
+              Load sample comparison (Silicon Valley, Toronto, Vancouver)
+            </button>
+          </div>
+          <table id="compareTable" class="w-full text-xs text-left border-collapse tab-nums">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-1.5 pr-2 font-semibold">City (<span class="inspYr">2011</span>)</th>
+                <th class="py-1.5 px-2 font-semibold text-right" id="tblWageHdr">Real PPP Wage</th>
+                <th class="py-1.5 px-2 font-semibold text-right" id="tblHomeHdr">Detached Home</th>
+                <th class="py-1.5 pl-2 pr-1 font-semibold text-right" id="tblRatioHdr">Price / Wage</th>
+                <th class="py-1.5 w-6"></th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody" class="divide-y divide-[var(--border)]/60"></tbody>
+          </table>
+          <div id="compareFootnote" class="text-[11px] text-[var(--muted-foreground)] mt-2 tab-nums"></div>
         </div>
       </div>
     </div>
@@ -309,15 +315,17 @@
           </p>
         </div>
         <div class="space-y-1">
-          <div class="font-semibold text-[var(--foreground)]">Typical Home Values</div>
+          <div class="font-semibold text-[var(--foreground)]">Home Prices (Detached &amp; Condo / Apt)</div>
           <p>
-            U.S. metros anchored to Nov 2026 <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Zillow Home Value Index (ZHVI)</a> and extended back to 2011 via <a href="https://fred.stlouisfed.org/categories/32261" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">S&amp;P CoreLogic Case-Shiller</a> (FRED) and <a href="https://www.fhfa.gov/data/hpi" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">FHFA HPI</a>. Canadian metros use <a href="https://www.crea.ca/housing-market-stats/mls-home-price-index/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CREA MLS® HPI Composite Benchmarks</a> and regional board series (TRREB, GVR, QPAREB, OREB, CREB).
+            U.S. metros use official monthly <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Zillow Home Value Index (ZHVI)</a> Single-Family Residence (SFR) and Condo/Co-op time series (2011–Nov 2026). Canadian metros use official monthly <a href="https://www.crea.ca/housing-market-stats/mls-home-price-index/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">CREA MLS® Home Price Index (HPI)</a> Single-Family Benchmark (1- &amp; 2-storey houses) and Apartment Benchmark series (Dec 2026 release, 2011–Nov 2026).
           </p>
         </div>
         <div class="space-y-1">
           <div class="font-semibold text-[var(--foreground)]">FX, Inflation &amp; PPP Adjustments</div>
           <p>
-            Market FX uses <a href="https://www.bankofcanada.ca/rates/exchange/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Bank of Canada</a> annual CAD/USD averages. Real PPP deflates domestic series via <a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BLS CPI-U</a> &amp; <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000501" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan CPI</a> and converts with <a href="https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=CA" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">World Bank / OECD Household Consumption PPP</a>. Ex-Housing Regional PPP uses <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BEA MARPP</a> (ex-rent) and <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000301" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan Table 18-10-0003-01</a> (ex-shelter).
+            <strong>Nominal USD:</strong> Annual <a href="https://www.bankofcanada.ca/rates/exchange/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">Bank of Canada</a> market CAD/USD FX (0.99 → 1.42).
+            <strong>Real 2026 Int'l $:</strong> Deflated to 2026 domestic dollars via <a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BLS CPI-U</a> &amp; <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000501" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan CPI</a> and converted via <a href="https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=CA" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">World Bank / OECD Household Consumption PPP</a> (1.25 CAD/Int'l $).
+            <strong>Ex-Housing Regional PPP:</strong> Real wages deflated by non-housing local prices (<a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">BEA MARPP</a> ex-rent; <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000301" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] hover:opacity-80">StatCan 18-10-0003-01</a> ex-shelter), leaving home prices unadjusted.
           </p>
         </div>
       </div>
@@ -326,22 +334,27 @@
 
   <script>
     // Verified 2011-2026 panel data generated by scripts/build_historical_panel.py
-    const PANEL = {"years":[2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"cad_per_usd":{"2011":0.9891,"2012":0.9996,"2013":1.0299,"2014":1.1045,"2015":1.2787,"2016":1.3248,"2017":1.2986,"2018":1.2957,"2019":1.3269,"2020":1.3415,"2021":1.2535,"2022":1.3013,"2023":1.3497,"2024":1.3698,"2025":1.3978,"2026":1.421},"ca_ppp_2026":1.2503,"us_cpi":{"2011":224.9,"2012":229.6,"2013":233.0,"2014":236.7,"2015":237.0,"2016":240.0,"2017":245.1,"2018":251.1,"2019":255.7,"2020":258.8,"2021":271.0,"2022":292.7,"2023":304.7,"2024":313.7,"2025":321.9,"2026":333.1},"ca_cpi":{"2011":119.9,"2012":121.7,"2013":122.8,"2014":125.2,"2015":126.6,"2016":128.4,"2017":130.4,"2018":133.4,"2019":136.0,"2020":137.0,"2021":141.6,"2022":151.2,"2023":157.1,"2024":160.9,"2025":164.2,"2026":168.6},"markets":[{"market":"Silicon Valley (San Jose)","short":"Silicon Valley","country":"US","region":"US Coastal","currency":"USD","rank":1,"rpp_all":110.4,"rpp_ex":101.2,"rows":[[113233,655700,113233,655700,167710,971158,165721,128667],[116768,680784,116768,680784,169406,987671,167397,131949],[120747,792461,120747,792461,172622,1132913,170575,135280],[125005,875255,125005,875255,175916,1231717,173830,147030],[129679,967584,129679,967584,182261,1359925,180100,158780],[134776,1035188,134776,1035188,187058,1436755,184840,163707],[140566,1079232,140566,1079232,191035,1466717,188769,168633],[146440,1192184,146440,1192184,194262,1581507,191958,173560],[151707,1161112,151707,1161112,197629,1512578,195285,175600],[162052,1155402,162052,1155402,208577,1487111,206103,177640],[178801,1235867,178801,1235867,219773,1519068,217167,185500],[182215,1416340,182215,1416340,207366,1611831,204907,193360],[192005,1480202,192005,1480202,209902,1618167,207413,190293],[202274,1551826,202274,1551826,214783,1647795,212236,187227],[218796,1545063,218796,1545063,226409,1598821,223724,184160],[227396,1511912,227396,1511912,227396,1511912,224700,184160]]},{"market":"San Francisco","short":"San Francisco","country":"US","region":"US Coastal","currency":"USD","rank":1,"rpp_all":115.6,"rpp_ex":107.3,"rows":[[104776,400565,104776,400565,155184,593278,144626,123626],[107513,431813,107513,431813,155978,626467,145366,126780],[110626,544849,110626,544849,158153,778923,147393,129980],[113961,591690,113961,591690,160373,832666,149463,145980],[117637,659261,117637,659261,165337,926582,154088,161980],[121656,697969,121656,697969,168849,968723,157361,168053],[126255,748540,126255,748540,171585,1017294,159912,174127],[130881,822257,130881,822257,173621,1090776,161809,180200],[134918,816417,134918,816417,175757,1063545,163800,187995],[143405,869068,143405,869068,184576,1118572,172019,195790],[157444,1041848,157444,1041848,193522,1280588,180356,201030],[159657,1066277,159657,1066277,181694,1213450,169332,206270],[167403,1073493,167403,1073493,183006,1173549,170555,201370],[175484,1094284,175484,1094284,186336,1161957,173659,196470],[188878,1084775,188878,1084775,195450,1122518,182153,191570],[195332,1125012,195332,1125012,195332,1125012,182043,191570]]},{"market":"Seattle","short":"Seattle","country":"US","region":"US Coastal","currency":"USD","rank":2,"rpp_all":111.1,"rpp_ex":105.7,"rows":[[98950,247255,98950,247255,146556,366209,138652,119926],[101737,259108,101737,259108,147598,375909,139639,122985],[104891,293354,104891,293354,149954,419383,141868,126090],[108268,310568,108268,310568,152362,437052,144146,131225],[111982,336007,111982,336007,157390,472252,148902,136360],[116039,373006,116039,373006,161052,517702,152367,143163],[120665,421111,120665,421111,163988,572306,155145,149967],[125334,456342,125334,456342,166263,605367,157298,156770],[129457,464256,129457,464256,168643,604786,159549,170715],[137874,511577,137874,511577,177457,658448,167888,184660],[151672,630619,151672,630619,186428,775126,176375,186540],[154110,669916,154110,669916,175382,762381,165924,188420],[161909,682061,161909,682061,176999,745633,167455,196617],[170061,717219,170061,717219,180578,761573,170841,204813],[183406,713371,183406,713371,189788,738192,179553,213010],[190050,699968,190050,699968,190050,699968,179801,213010]]},{"market":"Toronto","short":"Toronto","country":"Canada","region":"Canada","currency":"CAD","rank":3,"rpp_all":107.0,"rpp_ex":103.9,"rows":[[78115,436893,77264,432131,86896,486004,83634,141146],[78953,462916,78922,462730,87448,512721,84165,144746],[78275,472928,80615,487069,88524,534854,85201,148400],[74554,477663,82345,527579,88690,568233,85361,183150],[65661,451810,83961,577730,89430,615367,86073,189300],[64718,511895,85739,678159,90044,712212,86664,202367],[67613,587510,87803,762940,90797,788963,87389,215433],[69348,560719,89854,726523,90829,734408,87419,228500],[69009,567694,91568,753274,90792,746891,87384,250000],[70627,639805,94746,858299,93258,844815,89757,270400],[79912,811671,100170,1017429,95393,968912,91812,276700],[77375,849982,100689,1106082,89799,986459,86428,283000],[76646,776565,103449,1048129,88796,899668,85463,308000],[77609,757745,106309,1037960,89096,869897,85752,333000],[79602,707742,111268,989282,91378,812438,87948,358000],[79798,646728,113393,919000,90693,735024,87288,358000]]},{"market":"New York Metro","short":"New York","country":"US","region":"US Coastal","currency":"USD","rank":4,"rpp_all":112.6,"rpp_ex":107.6,"rows":[[77752,344738,77752,344738,115159,510593,107025,294067],[79228,337304,79228,337304,114942,489356,106824,301568],[80955,351759,80955,351759,115734,502879,107560,309181],[82815,361030,82815,361030,116543,508066,108311,316563],[84891,370322,84891,370322,119314,520483,110886,326400],[87181,379491,87181,379491,121000,526701,112454,330786],[89847,399479,89847,399479,122106,542907,113481,335172],[92491,411848,92491,411848,122695,546342,114029,339558],[94680,416040,94680,416040,123340,541974,114628,343944],[99936,437143,99936,437143,128627,562645,119542,348330],[108956,508961,108956,508961,133923,625590,124464,355995],[109719,566242,109719,566242,124863,644398,116044,363660],[114242,603927,114242,603927,124890,660217,116068,373873],[118923,651379,118923,651379,126277,691661,117358,384087],[127110,686730,127110,686730,131532,710624,122242,394300],[130538,726397,130538,726397,130538,726397,121318,394300]]},{"market":"Austin","short":"Austin","country":"US","region":"US Sunbelt","currency":"USD","rank":5,"rpp_all":98.1,"rpp_ex":94.8,"rows":[[75024,157189,75024,157189,111118,232813,117213,61138],[76984,162632,76984,162632,111687,235944,117813,62697],[79213,177541,79213,177541,113244,253814,119456,64280],[81601,198327,81601,198327,114834,279099,121133,68155],[84233,217899,84233,217899,118388,306254,124882,72030],[87111,235328,87111,235328,120903,326616,127535,72140],[90404,250442,90404,250442,122862,340360,129602,72250],[93716,264973,93716,264973,124320,351503,131139,72360],[96607,281220,96607,281220,125849,366344,132753,75795],[102684,298895,102684,298895,132164,384706,139414,79230],[112736,397697,112736,397697,138570,488830,146171,86445],[114321,465820,114321,465820,130100,530115,137237,93660],[119868,422498,119868,422498,131040,461878,138228,96843],[125654,415906,125654,415906,133424,441627,140743,100027],[135245,414051,135245,414051,139951,428457,147627,103210],[139866,404897,139866,404897,139866,404897,147538,103210]]},{"market":"Washington, D.C.","short":"Wash. D.C.","country":"US","region":"US Coastal","currency":"USD","rank":6,"rpp_all":108.9,"rpp_ex":103.4,"rows":[[77049,308620,77049,308620,114117,457098,110365,236010],[78315,317764,78315,317764,113618,461006,109882,242030],[79822,339976,79822,339976,114115,486034,110362,248140],[81452,346419,81452,346419,114624,487504,110855,244715],[83285,350842,83285,350842,117056,493103,113207,241290],[85317,356954,85317,356954,118413,495422,114520,245413],[87706,367108,87706,367108,119196,498913,115277,249537],[90061,377295,90061,377295,119471,500505,115543,253660],[91962,387299,91962,387299,119799,504534,115860,259515],[96824,414166,96824,414166,124622,533071,120524,265370],[105299,467833,105299,467833,129428,575038,125172,263780],[105771,498510,105771,498510,120370,567317,116412,262190],[109855,520788,109855,520788,120094,569329,116146,258767],[114071,548185,114071,548185,121125,582087,117142,255343],[121618,551697,121618,551697,125850,570892,121712,251920],[124586,561039,124586,561039,124586,561039,120489,251920]]},{"market":"Boston","short":"Boston","country":"US","region":"US Coastal","currency":"USD","rank":7,"rpp_all":108.3,"rpp_ex":103.0,"rows":[[81297,303327,81297,303327,120409,449259,116901,148717],[83047,309369,83047,309369,120483,448828,116974,152510],[85070,333158,85070,333158,121617,476287,118075,156360],[87242,348463,87242,348463,122773,490380,119197,156545],[89653,365049,89653,365049,126006,513071,122336,156730],[92302,381215,92302,381215,128107,529094,124376,157843],[95363,409304,95363,409304,129601,556260,125826,158957],[98414,430112,98414,430112,130552,570571,126750,160070],[100996,445397,100996,445397,131567,580218,127735,164080],[106869,480270,106869,480270,137551,618152,133544,168090],[116806,561238,116806,561238,143572,689847,139391,158550],[117918,610836,117918,610836,134194,695146,130286,149010],[123086,643227,123086,643227,134559,703180,130640,152450],[128451,672117,128451,672117,136394,713683,132422,155890],[137637,699647,137637,699647,142426,723990,138277,159330],[141703,716673,141703,716673,141703,716673,137576,159330]]},{"market":"Dallas-Ft. Worth","short":"Dallas\u2013FW","country":"US","region":"US Sunbelt","currency":"USD","rank":8,"rpp_all":103.1,"rpp_ex":100.7,"rows":[[63625,140622,63625,140622,94235,208276,93580,139177],[64735,146805,64735,146805,93917,212983,93264,142727],[66047,160126,66047,160126,94422,228918,93765,146330],[67463,171973,67463,171973,94939,242012,94279,154480],[69051,187504,69051,187504,97050,263534,96375,162630],[70807,202564,70807,202564,98274,281142,97591,164850],[72862,217056,72862,217056,99023,294987,98334,167070],[74894,226355,74894,226355,99351,300274,98660,169290],[76551,233154,76551,233154,99723,303730,99030,179245],[80680,244663,80680,244663,103842,314905,103121,189200],[87829,305856,87829,305856,107956,375944,107205,194295],[88312,355625,88312,355625,100501,404710,99802,199390],[91814,356543,91814,356543,100371,389775,99674,211800],[95432,360347,95432,360347,101334,382632,100630,224210],[101849,355564,101849,355564,105393,367936,104660,236620],[104439,352352,104439,352352,104439,352352,103713,236620]]},{"market":"Vancouver","short":"Vancouver","country":"Canada","region":"Canada","currency":"CAD","rank":9,"rpp_all":104.0,"rpp_ex":103.5,"rows":[[72612,635873,71820,628942,80774,707351,78042,49838],[73717,647826,73687,647567,81648,717526,78887,51110],[73408,624874,75603,643558,83021,706696,80213,52400],[70230,613536,77569,677650,83546,729868,80721,57404],[62129,607811,79444,777208,84619,827841,81758,67000],[61525,731652,81508,969292,85601,1017965,82706,69567],[64611,776080,83903,1007817,86765,1042191,83831,72133],[66592,762490,86284,987958,87220,998679,84271,74700],[66526,666717,88273,884667,87525,877171,84565,84900],[69628,690477,93406,926275,91938,911723,88829,91200],[81502,855359,102163,1072192,97291,1021063,94001,103050],[79153,907068,103001,1180367,91862,1052710,88755,114900],[79617,861358,107458,1162575,92238,997903,89118,119167],[81820,859377,112077,1177175,93930,986571,90754,123433],[85910,822065,120085,1149083,98618,943673,95284,127700],[86922,742646,123516,1055300,98789,844037,95449,127700]]},{"market":"Montreal","short":"Montreal","country":"Canada","region":"Canada","currency":"CAD","rank":11,"rpp_all":93.0,"rpp_ex":97.0,"rows":[[71574,276610,70794,273595,79619,307704,82082,108047],[72651,284533,72622,284419,80468,315146,82957,110803],[72335,278695,74498,287028,81807,315188,84337,113600],[69192,262663,76423,290111,82312,312467,84857,118692],[61190,229304,78243,293212,83340,312313,85918,122300],[60573,224000,80247,296755,84277,311656,86883,124933],[63586,243555,82573,316281,85390,327069,88031,127567],[65513,261999,84885,339472,85806,343156,88460,130200],[65428,273671,86816,363134,86081,360057,88743,141600],[66484,312315,89188,418971,87787,412388,90502,160700],[74379,394672,93234,494721,88788,471130,91534,165150],[71944,391277,93621,509169,83496,454102,86078,169600],[70890,373196,95680,503702,82128,432355,84668,172033],[71408,384823,97814,527130,81977,441779,84512,174467],[72624,403233,101514,563639,83367,462883,85946,176900],[72554,412175,103099,585700,82460,468448,85010,176900]]},{"market":"Raleigh-Durham","short":"Raleigh\u2013Dur.","country":"US","region":"US Sunbelt","currency":"USD","rank":12,"rpp_all":97.9,"rpp_ex":97.3,"rows":[[71134,176393,71134,176393,105357,261256,108280,52188],[72665,175370,72665,175370,105422,254424,108347,53519],[74435,179624,74435,179624,106414,256793,109367,54870],[76336,187717,76336,187717,107425,264168,110406,55330],[78446,196087,78446,196087,110255,275597,113314,55790],[80763,209297,80763,209297,112093,290486,115203,57540],[83441,224024,83441,224024,113400,304457,116547,59290],[86111,237601,86111,237601,114232,315193,117402,61040],[88371,248972,88371,248972,115120,324335,118315,64045],[93510,261618,93510,261618,120356,336727,123696,67050],[102204,312997,102204,312997,125625,384720,129111,69045],[103178,389737,103178,389737,117419,443530,120677,71040],[107700,394807,107700,394807,117738,431605,121005,74950],[112393,411488,112393,411488,119344,436936,122656,78860],[120431,419329,120431,419329,124621,433919,128080,82770],[123989,421387,123989,421387,123989,421387,127430,82770]]},{"market":"Atlanta","short":"Atlanta","country":"US","region":"US Sunbelt","currency":"USD","rank":13,"rpp_all":100.1,"rpp_ex":98.3,"rows":[[64666,141618,64666,141618,95777,209750,97433,104337],[65827,141721,65827,141721,95501,205607,97153,106999],[67195,168174,67195,168174,96063,240424,97724,109700],[68670,175610,68670,175610,96637,247130,98309,117260],[70322,186321,70322,186321,98836,261871,100545,124820],[72146,196073,72146,196073,100133,272132,101864,130407],[74278,206916,74278,206916,100946,281207,102692,135993],[76387,218571,76387,218571,101332,289949,103084,141580],[78117,227232,78117,227232,101762,296014,103522,142680],[82371,240864,82371,240864,106019,310014,107852,143780],[89715,291689,89715,291689,110273,358530,112180,141600],[90253,341541,90253,341541,102710,388682,104486,139420],[93879,356265,93879,356265,102629,389471,104404,138237],[97628,367994,97628,367994,103666,390751,105458,137053],[104244,367404,104244,367404,107872,380187,109737,135870],[106949,368879,106949,368879,106949,368879,108799,135870]]},{"market":"Ottawa","short":"Ottawa","country":"Canada","region":"Canada","currency":"CAD","rank":14,"rpp_all":101.0,"rpp_ex":102.3,"rows":[[84099,315657,83182,312217,93552,351140,91449,64771],[84955,319694,84921,319566,94095,354090,91980,66423],[84179,315188,86696,324612,95202,356459,93062,68100],[80135,297486,88509,328573,95329,353892,93186,75074],[70539,261166,90199,333953,96075,355709,93915,60400],[69489,255004,92059,337830,96682,354794,94508,61767],[72553,274543,94218,356522,97431,368682,95241,63133],[74371,285742,96363,370236,97409,374254,95219,64500],[73974,302383,98156,401232,97324,397832,95136,76200],[74882,358669,100454,481155,98876,473595,96653,74000],[83266,468131,104374,586802,99397,558820,97162,85650],[80496,482734,104749,628181,93421,560243,91320,97300],[79088,440742,106745,594869,91625,510609,89565,97567],[79437,450330,108812,616862,91194,516982,89143,97833],[80410,455140,112397,636194,92305,522468,90230,98100],[80178,427234,113933,607100,91124,485563,89076,98100]]},{"market":"Calgary","short":"Calgary","country":"Canada","region":"Canada","currency":"CAD","rank":15,"rpp_all":101.0,"rpp_ex":100.2,"rows":[[94274,336008,93246,332346,104871,373778,104661,33715],[94683,341370,94645,341234,104869,378098,104660,34575],[93275,357284,96064,367967,105489,404068,105278,35448],[88280,355268,97505,392393,105019,422630,104809,36294],[76950,295779,98396,378212,104807,402852,104597,39600],[75013,291297,99377,385910,104368,405288,104159,40325],[77403,302355,100516,392638,103944,406030,103737,41050],[78450,302934,101647,392512,102750,396772,102545,41775],[77318,284387,102593,377353,101724,374156,101520,42500],[77220,282975,103591,379611,101963,373647,101760,46700],[83999,328732,105293,412066,100272,392416,100072,49150],[81039,354839,105456,461752,94051,411813,93863,51600],[78775,375384,106322,506656,91262,434891,91080,61233],[78274,412594,107220,565172,89860,473661,89680,70867],[77820,407109,108777,569057,89332,467333,89154,80500],[77019,393737,109444,559500,87534,447493,87359,80500]]},{"market":"Denver","short":"Denver","country":"US","region":"US Sunbelt","currency":"USD","rank":16,"rpp_all":105.8,"rpp_ex":100.4,"rows":[[69566,219024,69566,219024,103035,324397,102624,77877],[70993,233745,70993,233745,102995,339114,102585,79864],[72650,256926,72650,256926,103861,367305,103447,81880],[74430,272833,74430,272833,104743,383949,104326,84745],[76411,302590,76411,302590,107395,425286,106967,87610],[78590,329015,78590,329015,109076,456646,108642,94130],[81115,352283,81115,352283,110238,478766,109799,100650],[83627,378081,83627,378081,110936,501548,110494,107170],[85735,389366,85735,389366,111687,507226,111242,111035],[90630,412756,90630,412756,116650,531256,116185,114900],[98958,500230,98958,500230,121635,614858,121150,116500],[99801,546731,99801,546731,113576,622194,113124,118100],[104071,552400,104071,552400,113771,603887,113318,119780],[108498,553533,108498,553533,115208,587765,114749,121460],[116141,549731,116141,549731,120182,568858,119703,123140],[119453,544289,119453,544289,119453,544289,118977,123140]]},{"market":"Los Angeles-Orange Co.","short":"LA\u2013OC","country":"US","region":"US Coastal","currency":"USD","rank":18,"rpp_all":113.6,"rpp_ex":106.8,"rows":[[73654,351398,73654,351398,109089,520457,102144,173747],[75015,366198,75015,366198,108830,531274,101901,178179],[76612,446897,76612,446897,109525,638890,102552,182676],[78333,472362,78333,472362,110235,664739,103216,187038],[80256,503127,80256,503127,112799,707138,105617,192850],[82380,533172,82380,533172,114336,739998,107057,200024],[84857,566439,84857,566439,115323,769812,107981,207198],[87310,598096,87310,598096,115822,793412,108447,214372],[89332,608464,89332,608464,116372,792645,108963,221546],[94244,655641,94244,655641,121300,843871,113577,228720],[102698,776498,102698,776498,126231,954434,118194,226990],[103365,845980,103365,845980,117633,962747,110143,225260],[107572,891546,107572,891546,117599,974644,110111,225957],[111924,933231,111924,933231,118846,990944,111279,226653],[119569,936687,119569,936687,123730,969278,115852,227350],[122733,946080,122733,946080,122733,946080,114919,227350]]},{"market":"Chicago","short":"Chicago","country":"US","region":"US Heartland","currency":"USD","rank":21,"rpp_all":103.6,"rpp_ex":102.1,"rows":[[62099,171632,62099,171632,91975,254205,90083,143457],[63278,169306,63278,169306,91802,245627,89914,147116],[64657,186489,64657,186489,92435,266608,90533,150830],[66143,191697,66143,191697,93080,269768,91166,155440],[67801,194473,67801,194473,95293,273329,93333,160050],[69630,201091,69630,201091,96640,279097,94653,162240],[71759,208774,71759,208774,97523,283732,95518,164430],[73870,215032,73870,215032,97994,285254,95978,166620],[75619,216143,75619,216143,98509,281569,96483,167000],[79817,226197,79817,226197,102732,291137,100619,167380],[87021,252564,87021,252564,106962,310439,104762,162025],[87630,277685,87630,277685,99725,316013,97674,156670],[91242,294283,91242,294283,99747,321712,97695,157270],[94981,314677,94981,314677,100855,334138,98781,157870],[101520,331575,101520,331575,105052,343111,102891,158470],[104258,354355,104258,354355,104258,354355,102114,158470]]},{"market":"San Diego","short":"San Diego","country":"US","region":"US Coastal","currency":"USD","rank":22,"rpp_all":111.9,"rpp_ex":104.4,"rows":[[79517,340753,79517,340753,117772,504690,112809,60253],[81269,344939,81269,344939,117904,500432,112935,61790],[83290,396251,83290,396251,119073,566486,114054,63350],[85460,426445,85460,426445,120265,600121,115196,65470],[87866,452133,87866,452133,123494,635466,118289,67590],[90506,480952,90506,480952,125615,667522,120321,69450],[93554,516226,93554,516226,127144,701570,121785,71310],[96596,543959,96596,543959,128141,721596,122740,73170],[99180,558385,99180,558385,129201,727407,123756,71760],[105000,585239,105000,585239,135145,753258,129449,70350],[114820,692721,114820,692721,141132,851459,135183,73245],[115972,806385,115972,806385,131979,917687,126416,76140],[121115,840061,121115,840061,132403,918360,126823,75917],[126456,886374,126456,886374,134276,941189,128617,75693],[135567,900112,135567,900112,140284,931430,134372,75470],[139642,919091,139642,919091,139642,919091,133757,75470]]},{"market":"South Florida","short":"Miami","country":"US","region":"US Sunbelt","currency":"USD","rank":24,"rpp_all":114.2,"rpp_ex":108.7,"rows":[[56254,159220,56254,159220,83318,235822,76649,51552],[57178,170259,57178,170259,82953,247009,76314,52867],[58279,189212,58279,189212,83316,270500,76647,54201],[59468,204504,59468,204504,83688,287791,76990,55495],[60807,216737,60807,216737,85463,304621,78623,57220],[62291,226351,62291,226351,86454,314156,79535,59276],[64035,233268,64035,233268,87026,317019,80061,61332],[65754,240798,65754,240798,87227,319434,80245,63388],[67142,244514,67142,244514,87466,318529,80465,65444],[70692,259346,70692,259346,90987,333802,83705,67500],[76879,331771,76879,331771,94496,407796,86933,70725],[77224,414971,77224,414971,87883,472247,80849,73950],[80206,434187,80206,434187,87682,474656,80664,77010],[83284,450410,83284,450410,88434,478265,81356,80070],[88794,447220,88794,447220,91884,462781,84530,83130],[90961,475765,90961,475765,90961,475765,83681,83130]]},{"market":"Pittsburgh","short":"Pittsburgh","country":"US","region":"US Heartland","currency":"USD","rank":28,"rpp_all":94.7,"rpp_ex":100.8,"rows":[[62894,108474,62894,108474,93152,160662,92412,35800],[64376,110427,64376,110427,93396,160206,92654,36713],[66076,113172,66076,113172,94463,161792,93713,37640],[67898,116761,67898,116761,95551,164314,94793,38285],[69914,120733,69914,120733,98263,169689,97484,38930],[72123,125365,72123,125365,100101,173996,99307,41100],[74664,129634,74664,129634,101471,176177,100666,43270],[77207,135895,77207,135895,102420,180273,101607,45440],[79390,141945,79390,141945,103422,184912,102601,44260],[84175,149394,84175,149394,108341,192284,107482,43080],[92186,169537,92186,169537,113310,208387,112411,41040],[93249,186645,93249,186645,106120,212407,105278,39000],[97531,195011,97531,195011,106621,213187,105775,40090],[101984,205033,101984,205033,108291,217713,107432,41180],[109496,214805,109496,214805,113306,222278,112407,42270],[112956,222524,112956,222524,112956,222524,112060,42270]]}]};
+    const PANEL = {"years":[2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"cad_per_usd":{"2011":0.9891,"2012":0.9996,"2013":1.0299,"2014":1.1045,"2015":1.2787,"2016":1.3248,"2017":1.2986,"2018":1.2957,"2019":1.3269,"2020":1.3415,"2021":1.2535,"2022":1.3013,"2023":1.3497,"2024":1.3698,"2025":1.3978,"2026":1.421},"ca_ppp_2026":1.2503,"us_cpi":{"2011":224.9,"2012":229.6,"2013":233.0,"2014":236.7,"2015":237.0,"2016":240.0,"2017":245.1,"2018":251.1,"2019":255.7,"2020":258.8,"2021":271.0,"2022":292.7,"2023":304.7,"2024":313.7,"2025":321.9,"2026":333.1},"ca_cpi":{"2011":119.9,"2012":121.7,"2013":122.8,"2014":125.2,"2015":126.6,"2016":128.4,"2017":130.4,"2018":133.4,"2019":136.0,"2020":137.0,"2021":141.6,"2022":151.2,"2023":157.1,"2024":160.9,"2025":164.2,"2026":168.6},"markets":[{"market":"Silicon Valley (San Jose)","short":"Silicon Valley","country":"US","region":"US Coastal","currency":"USD","rank":1,"rpp_all":110.4,"rpp_ex":101.2,"rows":[[113233,113233,507584,507584,751784,298220,298220,441694,167710,165721,128667],[116768,116768,539827,539827,783172,312553,312553,453447,169406,167397,131949],[120747,120747,660266,660266,943925,403725,403725,577171,172622,170575,135280],[125005,125005,747941,747941,1052552,467648,467648,658105,175916,173830,147030],[129679,129679,855420,855420,1202280,536098,536098,753478,182261,180100,158780],[134776,134776,913680,913680,1268112,591933,591933,821554,187058,184840,163707],[140566,140566,941414,941414,1279417,612846,612846,832880,191035,188769,168633],[146440,146440,1160230,1160230,1539118,750486,750486,995567,194262,191958,173560],[151707,151707,1161138,1161138,1512613,753689,753689,981830,197629,195285,175600],[162052,162052,1181099,1181099,1520186,740161,740161,952657,208577,206103,177640],[178801,178801,1352116,1352116,1661955,777636,777636,955832,219773,217167,185500],[182215,182215,1554882,1554882,1769495,835142,835142,950413,207366,204907,193360],[192005,192005,1482001,1482001,1620133,805275,805275,880332,209902,207413,190293],[202274,202274,1627007,1627007,1727625,839712,839712,891642,214783,212236,187227],[218796,218796,1666020,1666020,1723987,816826,816826,845246,226409,223724,184160],[227396,227396,1656392,1656392,1656392,762563,762563,762563,227396,224700,184160]]},{"market":"San Francisco","short":"San Francisco","country":"US","region":"US Coastal","currency":"USD","rank":1,"rpp_all":115.6,"rpp_ex":107.3,"rows":[[104776,104776,454619,454619,673337,336516,336516,498415,155184,144626,123626],[107513,107513,454874,454874,659924,334474,334474,485250,155978,145366,126780],[110626,110626,549746,549746,785924,416115,416115,594884,158153,147393,129980],[113961,113961,631179,631179,888237,491694,491694,691945,160373,149463,145980],[117637,117637,716467,716467,1006984,557730,557730,783881,165337,154088,161980],[121656,121656,786903,786903,1092156,619878,619878,860339,168849,157361,168053],[126255,126255,836405,836405,1136705,650002,650002,883377,171585,159912,174127],[130881,130881,929404,929404,1232913,708504,708504,939875,173621,161809,180200],[134918,134918,934258,934258,1217056,727046,727046,947122,175757,163800,187995],[143405,143405,966968,966968,1244579,725137,725137,933320,184576,172019,195790],[157444,157444,1109078,1109078,1363225,752303,752303,924694,193522,180356,201030],[159657,159657,1234060,1234060,1404391,794958,794958,904682,181694,169332,206270],[167403,167403,1150580,1150580,1257821,744268,744268,813639,183006,170555,201370],[175484,175484,1192352,1192352,1266090,741475,741475,787330,186336,173659,196470],[188878,188878,1179796,1179796,1220845,714170,714170,739018,195450,182153,191570],[195332,195332,1209094,1209094,1209094,708250,708250,708250,195332,182043,191570]]},{"market":"Seattle","short":"Seattle","country":"US","region":"US Coastal","currency":"USD","rank":2,"rpp_all":111.1,"rpp_ex":105.7,"rows":[[98950,98950,286560,286560,424425,193525,193525,286630,146556,138652,119926],[101737,101737,266855,266855,387149,169787,169787,246324,147598,139639,122985],[104891,104891,293802,293802,420023,186650,186650,266837,149954,141868,126090],[108268,108268,321778,321778,452827,211091,211091,297061,152362,144146,131225],[111982,111982,351064,351064,493415,235397,235397,330847,157390,148902,136360],[116039,116039,394393,394393,547385,274032,274032,380334,161052,152367,143163],[120665,120665,442408,442408,601249,320103,320103,435032,163988,155145,149967],[125334,125334,494351,494351,655788,369226,369226,489802,166263,157298,156770],[129457,129457,505228,505228,658160,370170,370170,482220,168643,159549,170715],[137874,137874,542584,542584,698357,381951,381951,491607,177457,167888,184660],[151672,151672,645757,645757,793733,420149,420149,516427,186428,176375,186540],[154110,154110,743789,743789,846451,480244,480244,546530,175382,165924,188420],[161909,161909,714345,714345,780927,464682,464682,507993,176999,167455,196617],[170061,170061,750446,750446,796855,469914,469914,498975,180578,170841,204813],[183406,183406,760567,760567,787030,458813,458813,474777,189788,179553,213010],[190050,190050,734549,734549,734549,422748,422748,422748,190050,179801,213010]]},{"market":"Toronto","short":"Toronto","country":"Canada","region":"Canada","currency":"CAD","rank":3,"rpp_all":107.0,"rpp_ex":103.9,"rows":[[78115,77264,514483,508875,572315,287551,284417,319875,86896,83634,141146],[78953,78922,552796,552575,612271,293968,293850,325596,87448,84165,144746],[78275,80615,561851,578650,635420,286970,295550,324546,88524,85201,148400],[74554,82345,567549,626858,675162,279169,308342,332102,88690,85361,183150],[65661,83961,545411,697417,742852,253630,324317,345445,89430,86073,189300],[64718,85739,626837,830433,872133,268374,355542,373396,90044,86664,202367],[67613,87803,739322,960083,992829,341637,443650,458782,90797,87389,215433],[69348,89854,700380,907483,917331,375710,486808,492091,90829,87419,228500],[69009,91568,692033,918258,910477,392795,521200,516784,90792,87384,250000],[70627,94746,750833,1007242,991418,422773,567150,558240,93258,89757,270400],[79912,100170,998697,1251867,1192170,501323,628408,598442,95393,91812,276700],[77375,100689,1065121,1386042,1236141,527082,685892,611712,89799,86428,283000],[76646,103449,969395,1308392,1123065,479953,647792,556036,88796,85463,308000],[77609,106309,931590,1276092,1069472,458357,627858,526197,89096,85752,333000],[79602,111268,870147,1216292,998868,419475,586342,481528,91378,87948,358000],[79798,113393,787192,1118600,894665,368825,524100,419179,90693,87288,358000]]},{"market":"New York Metro","short":"New York","country":"US","region":"US Coastal","currency":"USD","rank":4,"rpp_all":112.6,"rpp_ex":107.6,"rows":[[77752,77752,376670,376670,557887,368561,368561,545877,115159,107025,294067],[79228,79228,366454,366454,531646,369239,369239,535686,114942,106824,301568],[80955,80955,374407,374407,535257,385386,385386,550953,115734,107560,309181],[82815,82815,392919,392919,552942,413799,413799,582326,116543,108311,316563],[84891,84891,405718,405718,570231,431476,431476,606433,119314,110886,326400],[87181,87181,423760,423760,588144,455887,455887,632733,121000,112454,330786],[89847,89847,444212,444212,603701,487327,487327,662295,122106,113481,335172],[92491,92491,465045,465045,616912,524216,524216,695406,122695,114029,339558],[94680,94680,485442,485442,632385,526064,526064,685303,123340,114628,343944],[99936,99936,506842,506842,652353,525301,525301,676112,128627,119542,348330],[108956,108956,562043,562043,690836,535931,535931,658740,133923,124464,355995],[109719,109719,613377,613377,698039,556520,556520,633334,124863,116044,363660],[114242,114242,633515,633515,692563,528200,528200,577432,124890,116068,373873],[118923,118923,678722,678722,720696,540534,540534,573962,126277,117358,384087],[127110,127110,708396,708396,733044,561821,561821,581369,131532,122242,394300],[130538,130538,749479,749479,749479,578151,578151,578151,130538,121318,394300]]},{"market":"Austin","short":"Austin","country":"US","region":"US Sunbelt","currency":"USD","rank":5,"rpp_all":98.1,"rpp_ex":94.8,"rows":[[75024,75024,190154,190154,281638,184330,184330,273012,111118,117213,61138],[76984,76984,193828,193828,281203,188030,188030,272791,111687,117813,62697],[79213,79213,210997,210997,301644,206101,206101,294645,113244,119456,64280],[81601,81601,234630,234630,330187,227591,227591,320281,114834,121133,68155],[84233,84233,259220,259220,364330,248193,248193,348832,118388,124882,72030],[87111,87111,278939,278939,387144,264857,264857,367599,120903,127535,72140],[90404,90404,293031,293031,398240,276388,276388,375622,122862,129602,72250],[93716,93716,303192,303192,402203,285329,285329,378507,124320,131139,72360],[96607,96607,312411,312411,406977,289442,289442,377056,125849,132753,75795],[102684,102684,337190,337190,433995,305439,305439,393129,132164,139414,79230],[112736,112736,442202,442202,543533,372196,372196,457485,138570,146171,86445],[114321,114321,533589,533589,607238,448943,448943,510908,130100,137237,93660],[119868,119868,482940,482940,527953,406236,406236,444100,131040,138228,96843],[125654,125654,461089,461089,489604,379882,379882,403375,133424,140743,100027],[135245,135245,437818,437818,453051,359856,359856,372377,139951,147627,103210],[139866,139866,411533,411533,411533,332545,332545,332545,139866,147538,103210]]},{"market":"Washington, D.C.","short":"Wash. D.C.","country":"US","region":"US Coastal","currency":"USD","rank":6,"rpp_all":108.9,"rpp_ex":103.4,"rows":[[77049,77049,330023,330023,488798,227630,227630,337143,114117,110365,236010],[78315,78315,336989,336989,488898,227093,227093,329463,113618,109882,242030],[79822,79822,363850,363850,520165,243690,243690,348383,114115,110362,248140],[81452,81452,385311,385311,542235,255928,255928,360159,114624,110855,244715],[83285,83285,393527,393527,553096,257097,257097,361346,117056,113207,241290],[85317,85317,402879,402879,559162,258779,258779,359164,118413,114520,245413],[87706,87706,416317,416317,565790,264621,264621,359630,119196,115277,249537],[90061,90061,431379,431379,572251,273080,273080,362258,119471,115543,253660],[91962,91962,445393,445393,580213,284355,284355,370429,119799,115860,259515],[96824,96824,468367,468367,602832,301056,301056,387487,124622,120524,265370],[105299,105299,523882,523882,643930,318949,318949,392037,129428,125172,263780],[105771,105771,565149,565149,643154,332229,332229,378085,120370,116412,262190],[109855,109855,571924,571924,625231,339668,339668,371327,120094,116146,258767],[114071,114071,596437,596437,633322,350817,350817,372512,121125,117142,255343],[121618,121618,608539,608539,629712,354010,354010,366327,125850,121712,251920],[124586,124586,606798,606798,606798,342947,342947,342947,124586,120489,251920]]},{"market":"Boston","short":"Boston","country":"US","region":"US Coastal","currency":"USD","rank":7,"rpp_all":108.3,"rpp_ex":103.0,"rows":[[81297,81297,335029,335029,496212,266984,266984,395431,120409,116901,148717],[83047,83047,331007,331007,480220,266981,266981,387332,120483,116974,152510],[85070,85070,352276,352276,503619,288658,288658,412669,121617,118075,156360],[87242,87242,376182,376182,529388,314102,314102,442025,122773,119197,156545],[89653,89653,396509,396509,557288,337216,337216,473952,126006,122336,156730],[92302,92302,422694,422694,586664,365332,365332,507050,128107,124376,157843],[95363,95363,451169,451169,613155,393766,393766,535143,129601,125826,158957],[98414,98414,479976,479976,636718,422325,422325,560241,130552,126750,160070],[100996,100996,492263,492263,641270,433722,433722,565009,131567,127735,164080],[106869,106869,518027,518027,666750,448351,448351,577070,137551,133544,168090],[116806,116806,589633,589633,724748,479793,479793,589738,143572,139391,158550],[117918,117918,647397,647397,736754,517636,517636,589083,134194,130286,149010],[123086,123086,670575,670575,733077,528992,528992,578297,134559,130640,152450],[128451,128451,721688,721688,766319,557616,557616,592100,136394,132422,155890],[137637,137637,738953,738953,764664,569883,569883,589711,142426,138277,159330],[141703,141703,755073,755073,755073,570031,570031,570031,141703,137576,159330]]},{"market":"Dallas-Ft. Worth","short":"Dallas\u2013FW","country":"US","region":"US Sunbelt","currency":"USD","rank":8,"rpp_all":103.1,"rpp_ex":100.7,"rows":[[63625,63625,143410,143410,212405,87884,87884,130165,94235,93580,139177],[64735,64735,145061,145061,210452,88093,88093,127804,93917,93264,142727],[66047,66047,155422,155422,222193,95896,95896,137094,94422,93765,146330],[67463,67463,168297,168297,236839,105134,105134,147952,94939,94279,154480],[69051,69051,184609,184609,259465,116681,116681,163993,97050,96375,162630],[70807,70807,206402,206402,286469,134770,134770,187050,98274,97591,164850],[72862,72862,227717,227717,309476,153064,153064,208020,99023,98334,167070],[74894,74894,246130,246130,326507,168870,168870,224017,99351,98660,169290],[76551,76551,254559,254559,331614,175610,175610,228767,99723,99030,179245],[80680,80680,265799,265799,342108,181594,181594,233729,103842,103121,189200],[87829,87829,308228,308228,378859,197673,197673,242970,107956,107205,194295],[88312,88312,374125,374125,425764,231954,231954,263970,100501,99802,199390],[91814,91814,376163,376163,411224,240355,240355,262758,100371,99674,211800],[95432,95432,377972,377972,401347,238935,238935,253711,101334,100630,224210],[101849,101849,367410,367410,380193,224278,224278,232081,105393,104660,236620],[104439,104439,354797,354797,354797,206724,206724,206724,104439,103713,236620]]},{"market":"Vancouver","short":"Vancouver","country":"Canada","region":"Canada","currency":"CAD","rank":9,"rpp_all":104.0,"rpp_ex":103.5,"rows":[[72612,71820,1019639,1008525,1134255,359704,355783,400138,80774,78042,49838],[73717,73687,1046143,1045725,1158698,355684,355542,393952,81648,78887,51110],[73408,75603,999782,1029675,1130694,344944,355258,390112,83021,80213,52400],[70230,77569,991089,1094658,1179010,331960,366650,394903,83546,80721,57404],[62129,79444,1010734,1292425,1376623,307519,393225,418843,84619,81758,67000],[61525,81508,1245112,1649525,1732356,359577,476367,500288,85601,82706,69567],[64611,83903,1284922,1668600,1725512,444023,576608,596275,86765,83831,72133],[66592,86284,1225297,1587617,1604846,495273,641725,648689,87220,84271,74700],[66526,88273,1076475,1428375,1416272,452816,600842,595751,87525,84565,84900],[69628,93406,1123934,1507758,1484070,460374,617592,607889,91938,88829,91200],[81502,102163,1420489,1780583,1695674,532383,667342,635519,97291,94001,103050],[79153,103001,1506961,1961008,1748924,567619,738642,658757,91862,88755,114900],[79617,107458,1424996,1923317,1650890,555926,750333,644052,92238,89118,119167],[81820,112077,1455188,1993317,1670566,556784,762683,639192,93930,90754,123433],[85910,120085,1395729,1950950,1602199,527782,737733,605856,98618,95284,127700],[86922,123516,1244405,1768300,1414301,466995,663600,530753,98789,95449,127700]]},{"market":"Montreal","short":"Montreal","country":"Canada","region":"Canada","currency":"CAD","rank":11,"rpp_all":93.0,"rpp_ex":97.0,"rows":[[71574,70794,286945,283817,319200,219341,216950,243997,79619,82082,108047],[72651,72622,295793,295675,327618,224990,224900,249197,80468,82957,110803],[72335,74498,291201,299908,329331,216858,223342,245254,81807,84337,113600],[69192,76423,274023,302658,325980,203267,224508,241808,82312,84857,118692],[61190,78243,241404,308683,328793,178130,227775,242614,83340,85918,122300],[60573,80247,242395,321125,337250,174731,231483,243107,84277,86883,124933],[63586,82573,264477,343450,355164,184705,239858,248039,85390,88031,127567],[65513,84885,281900,365258,369222,195769,253658,256411,85806,88460,130200],[65428,86816,292229,387758,384472,204430,271258,268960,86081,88743,141600],[66484,89188,326655,438208,431323,225115,301992,297247,87787,90502,160700],[74379,93234,435913,546417,520360,272902,342083,325770,88788,91534,165150],[71944,93621,468448,609592,543664,292765,380975,339772,83496,86078,169600],[70890,95680,442530,597283,512681,281643,380133,326289,82128,84668,172033],[71408,97814,456904,625867,524529,290590,398050,333599,81977,84512,174467],[72624,101514,483683,676092,555234,300025,419375,344408,83367,85946,176900],[72554,103099,496552,705600,564345,301196,428000,342318,82460,85010,176900]]},{"market":"Raleigh-Durham","short":"Raleigh\u2013Dur.","country":"US","region":"US Sunbelt","currency":"USD","rank":12,"rpp_all":97.9,"rpp_ex":97.3,"rows":[[71134,71134,200275,200275,296628,119960,119960,177673,105357,108280,52188],[72665,72665,196792,196792,285503,118172,118172,171442,105422,108347,53519],[74435,74435,204010,204010,291655,124508,124508,177998,106414,109367,54870],[76336,76336,214487,214487,301840,134054,134054,188650,107425,110406,55330],[78446,78446,226372,226372,318163,144060,144060,202474,110255,113314,55790],[80763,80763,242733,242733,336893,156998,156998,217900,112093,115203,57540],[83441,83441,257943,257943,350554,171769,171769,233440,113400,116547,59290],[86111,86111,271798,271798,360557,188170,188170,249619,114232,117402,61040],[88371,88371,284710,284710,370891,203007,203007,264457,115120,118315,64045],[93510,93510,299397,299397,385352,218311,218311,280987,120356,123696,67050],[102204,102204,349928,349928,430114,253084,253084,311079,125625,129111,69045],[103178,103178,433527,433527,493365,315147,315147,358645,117419,120677,71040],[107700,107700,434931,434931,475469,319040,319040,348777,117738,121005,74950],[112393,112393,444448,444448,471934,314265,314265,333700,119344,122656,78860],[120431,120431,438859,438859,454128,298302,298302,308681,124621,128080,82770],[123989,123989,426106,426106,426106,270491,270491,270491,123989,127430,82770]]},{"market":"Atlanta","short":"Atlanta","country":"US","region":"US Sunbelt","currency":"USD","rank":13,"rpp_all":100.1,"rpp_ex":98.3,"rows":[[64666,64666,135184,135184,200221,101567,101567,150431,95777,97433,104337],[65827,65827,131091,131091,190185,96304,96304,139716,95501,97153,106999],[67195,67195,145806,145806,208446,107548,107548,153752,96063,97724,109700],[68670,68670,166683,166683,234567,125550,125550,176682,96637,98309,117260],[70322,70322,179538,179538,252338,140239,140239,197104,98836,100545,124820],[72146,72146,193808,193808,268989,156703,156703,217491,100133,101864,130407],[74278,74278,208843,208843,283825,173875,173875,236303,100946,102692,135993],[76387,76387,227398,227398,301658,193323,193323,256455,101332,103084,141580],[78117,78117,242781,242781,316270,207873,207873,270796,101762,103522,142680],[82371,82371,258865,258865,333184,216656,216656,278857,106019,107852,143780],[89715,89715,306652,306652,376922,239356,239356,294205,110273,112180,141600],[90253,90253,372996,372996,424479,277684,277684,316011,102710,104486,139420],[93879,93879,381471,381471,417027,287027,287027,313780,102629,104404,138237],[97628,97628,393239,393239,417558,290445,290445,308407,103666,105458,137053],[104244,104244,385832,385832,399256,277793,277793,287458,107872,109737,135870],[106949,106949,375843,375843,375843,260031,260031,260031,106949,108799,135870]]},{"market":"Ottawa","short":"Ottawa","country":"Canada","region":"Canada","currency":"CAD","rank":14,"rpp_all":101.0,"rpp_ex":102.3,"rows":[[84099,83182,363512,359550,404374,274214,271225,305038,93552,91449,64771],[84955,84921,368405,368258,408042,279512,279400,309584,94095,91980,66423],[84179,86696,363021,373875,410555,266822,274800,301760,95202,93062,68100],[80135,88509,343768,379692,408950,243836,269317,290070,95329,93186,75074],[70539,90199,298754,382017,406904,209308,267642,285078,96075,93915,60400],[69489,92059,295661,391692,411361,198407,262850,276049,96682,94508,61767],[72553,94218,316437,410925,424941,207627,269625,278821,97431,95241,63133],[74371,96363,336710,436275,441009,219675,284633,287722,97409,95219,64500],[73974,98156,354234,470033,466050,233841,310283,307654,97324,95136,76200],[74882,100454,407603,546800,538209,269257,361208,355533,98876,96653,74000],[83266,104374,540992,678133,645795,321719,403275,384044,99397,97162,85650],[80496,104749,555919,723417,645179,333807,434383,387404,93421,91320,97300],[79088,106745,507872,685475,588381,308939,416975,357913,91625,89565,97567],[79437,108812,508609,696692,583886,300269,411308,344710,91194,89143,97833],[80410,112397,508877,711308,584155,288769,403642,331487,92305,90230,98100],[80178,113933,483744,687400,549788,261647,371800,297369,91124,89076,98100]]},{"market":"Calgary","short":"Calgary","country":"Canada","region":"Canada","currency":"CAD","rank":15,"rpp_all":101.0,"rpp_ex":100.2,"rows":[[94274,93246,398628,394283,443437,225854,223392,251242,104871,104661,33715],[94683,94645,408321,408158,452253,229500,229408,254192,104869,104660,34575],[93275,96064,424718,437417,480331,238074,245192,269247,105489,105278,35448],[88280,97505,432986,478233,515085,243300,268725,289432,105019,104809,36294],[76950,98396,372298,476058,507072,208409,266492,283853,104807,104597,39600],[75013,99377,349040,462408,485628,191098,253167,265880,104368,104159,40325],[77403,100516,363635,472217,488323,189864,246558,254968,103944,103737,41050],[78450,101647,363825,471408,476524,188090,243708,246353,102750,102545,41775],[77318,102593,345693,458700,454813,180747,239833,237801,101724,101520,42500],[77220,103591,341962,458742,451535,173363,232567,228913,101963,101760,46700],[83999,105293,401462,503233,479236,193205,242183,230634,100272,100072,49150],[81039,105456,442327,575600,513349,203591,264933,236280,94051,93863,51600],[78775,106322,455157,614325,527309,219895,296792,254753,91262,91080,61233],[78274,107220,493971,676642,567083,246076,337075,282497,89860,89680,70867],[77820,108777,490050,684992,562543,235436,329092,270264,89332,89154,80500],[77019,109444,470443,668500,534672,209923,298300,238583,87534,87359,80500]]},{"market":"Denver","short":"Denver","country":"US","region":"US Sunbelt","currency":"USD","rank":16,"rpp_all":105.8,"rpp_ex":100.4,"rows":[[69566,69566,230343,230343,341162,116146,116146,172024,103035,102624,77877],[70993,70993,234576,234576,340319,116959,116959,169682,102995,102585,79864],[72650,72650,259151,259151,370486,131957,131957,188648,103861,103447,81880],[74430,74430,283255,283255,398615,147019,147019,206895,104743,104326,84745],[76411,76411,320150,320150,449966,172318,172318,242190,107395,106967,87610],[78590,78590,356632,356632,494975,202444,202444,280975,109076,108642,94130],[81115,81115,387158,387158,526162,226849,226849,308296,110238,109799,100650],[83627,83627,413247,413247,548198,247091,247091,327782,110936,110494,107170],[85735,85735,431154,431154,561664,256526,256526,334176,111687,111242,111035],[90630,90630,454696,454696,585237,264743,264743,340749,116650,116185,114900],[98958,98958,526928,526928,647674,294524,294524,362015,121635,121150,116500],[99801,99801,603514,603514,686814,342046,342046,389257,113576,113124,118100],[104071,104071,588666,588666,643533,338959,338959,370552,113771,113318,119780],[108498,108498,596601,596601,633496,335598,335598,356352,115208,114749,121460],[116141,116141,586832,586832,607250,316883,316883,327908,120182,119703,123140],[119453,119453,569941,569941,569941,290575,290575,290575,119453,118977,123140]]},{"market":"Los Angeles-Orange Co.","short":"LA\u2013OC","country":"US","region":"US Coastal","currency":"USD","rank":18,"rpp_all":113.6,"rpp_ex":106.8,"rows":[[73654,73654,395752,395752,586149,288469,288469,427252,109089,102144,173747],[75015,75015,387288,387288,561871,275253,275253,399333,108830,101901,178179],[76612,76612,446085,446085,637729,323669,323669,462722,109525,102552,182676],[78333,78333,499699,499699,703210,370809,370809,521827,110235,103216,187038],[80256,80256,524700,524700,737458,389233,389233,547061,112799,105617,192850],[82380,82380,543748,543748,754677,407615,407615,565736,114336,107057,200024],[84857,84857,592053,592053,804622,443189,443189,602310,115323,107981,207198],[87310,87310,652979,652979,866218,489685,489685,649598,115822,108447,214372],[89332,89332,669022,669022,871534,499266,499266,650393,116372,108963,221546],[94244,94244,705338,705338,907837,514890,514890,662712,121300,113577,228720],[102698,102698,807143,807143,992101,570816,570816,701619,126231,118194,226990],[103365,103365,918013,918013,1044722,649911,649911,739615,117633,110143,225260],[107572,107572,917845,917845,1003394,649417,649417,709947,117599,110111,225957],[111924,111924,981865,981865,1042586,679908,679908,721955,118846,111279,226653],[119569,119569,994803,994803,1029416,675535,675535,699039,123730,115852,227350],[122733,122733,1005316,1005316,1005316,653052,653052,653052,122733,114919,227350]]},{"market":"Chicago","short":"Chicago","country":"US","region":"US Heartland","currency":"USD","rank":21,"rpp_all":103.6,"rpp_ex":102.1,"rows":[[62099,62099,182826,182826,270784,161663,161663,239440,91975,90083,143457],[63278,63278,171572,171572,248914,145466,145466,211040,91802,89914,147116],[64657,64657,178904,178904,255764,152341,152341,217789,92435,90533,150830],[66143,66143,194897,194897,274272,172123,172123,242223,93080,91166,155440],[67801,67801,202845,202845,285096,182410,182410,256375,95293,93333,160050],[69630,69630,213337,213337,296094,192222,192222,266788,96640,94653,162240],[71759,71759,224615,224615,305260,200562,200562,272571,97523,95518,164430],[73870,73870,235363,235363,312224,209206,209206,277525,97994,95978,166620],[75619,75619,241718,241718,314886,211247,211247,275191,98509,96483,167000],[79817,79817,249055,249055,320557,213564,213564,274877,102732,100619,167380],[87021,87021,277595,277595,341206,225494,225494,277166,106962,104762,162025],[87630,87630,304233,304233,346225,239719,239719,272806,99725,97674,156670],[91242,91242,313720,313720,342961,246468,246468,269440,99747,97695,157270],[94981,94981,333559,333559,354187,260651,260651,276770,100855,98781,157870],[101520,101520,348227,348227,360343,267246,267246,276544,105052,102891,158470],[104258,104258,370713,370713,370713,280067,280067,280067,104258,102114,158470]]},{"market":"San Diego","short":"San Diego","country":"US","region":"US Coastal","currency":"USD","rank":22,"rpp_all":111.9,"rpp_ex":104.4,"rows":[[79517,79517,365924,365924,541971,232171,232171,343869,117772,112809,60253],[81269,81269,364184,364184,528352,225954,225954,327810,117904,112935,61790],[83290,83290,419433,419433,599627,270629,270629,386895,119073,114054,63350],[85460,85460,467754,467754,658255,311669,311669,438601,120265,115196,65470],[87866,87866,501827,501827,705310,332306,332306,467051,123494,118289,67590],[90506,90506,539239,539239,748419,360513,360513,500362,125615,120321,69450],[93554,93554,578152,578152,785730,392676,392676,533661,127144,121785,71310],[96596,96596,613439,613439,813766,424806,424806,563532,128141,122740,73170],[99180,99180,619423,619423,806921,446183,446183,581242,129201,123756,71760],[105000,105000,655720,655720,843973,455719,455719,586553,135145,129449,70350],[114820,114820,778501,778501,956896,507590,507590,623905,141132,135183,73245],[115972,115972,913312,913312,1039372,612645,612645,697205,131979,126416,76140],[121115,121115,918073,918073,1003643,619809,619809,677579,132403,126823,75917],[126456,126456,998080,998080,1059804,656310,656310,696898,134276,128617,75693],[135567,135567,994366,994366,1028963,637665,637665,659852,140284,134372,75470],[139642,139642,991559,991559,991559,608942,608942,608942,139642,133757,75470]]},{"market":"South Florida","short":"Miami","country":"US","region":"US Sunbelt","currency":"USD","rank":24,"rpp_all":114.2,"rpp_ex":108.7,"rows":[[56254,56254,179088,179088,265248,96682,96682,143196,83318,76649,51552],[57178,57178,178796,178796,259394,99048,99048,143697,82953,76314,52867],[58279,58279,203896,203896,291493,117208,117208,167562,83316,76647,54201],[59468,59468,234954,234954,330643,137093,137093,192926,83688,76990,55495],[60807,60807,260056,260056,365505,151647,151647,213138,85463,78623,57220],[62291,62291,284019,284019,394195,163992,163992,227607,86454,79535,59276],[64035,64035,306012,306012,415882,173970,173970,236432,87026,80061,61332],[65754,65754,327202,327202,434054,184248,184248,244417,87227,80245,63388],[67142,67142,340890,340890,444077,191574,191574,249563,87466,80465,65444],[70692,70692,358729,358729,461718,198540,198540,255540,90987,83705,67500],[76879,76879,411859,411859,506237,218812,218812,268953,94496,86933,70725],[77224,77224,503638,503638,573153,273632,273632,311400,87883,80849,73950],[80206,80206,541050,541050,591479,303552,303552,331845,87682,80664,77010],[83284,83284,576095,576095,611722,306932,306932,325913,88434,81356,80070],[88794,88794,566662,566662,586378,284439,284439,294336,91884,84530,83130],[90961,90961,567350,567350,567350,267511,267511,267511,90961,83681,83130]]},{"market":"Pittsburgh","short":"Pittsburgh","country":"US","region":"US Heartland","currency":"USD","rank":28,"rpp_all":94.7,"rpp_ex":100.8,"rows":[[62894,62894,122543,122543,181499,140866,140866,208637,93152,92412,35800],[64376,64376,123501,123501,179173,143192,143192,207741,93396,92654,36713],[66076,66076,126415,126415,180725,146896,146896,210005,94463,93713,37640],[67898,67898,130851,130851,184142,151204,151204,212784,95551,94793,38285],[69914,69914,136581,136581,191963,157199,157199,220941,98263,97484,38930],[72123,72123,141896,141896,196940,161370,161370,223968,100101,99307,41100],[74664,74664,146926,146926,199678,165699,165699,225191,101471,100666,43270],[77207,77207,154224,154224,204588,172741,172741,229152,102420,101607,45440],[79390,79390,160182,160182,208669,179361,179361,233653,103422,102601,44260],[84175,84175,171387,171387,220591,190502,190502,245194,108341,107482,43080],[92186,92186,193919,193919,238356,214462,214462,263606,113310,112411,41040],[93249,93249,205381,205381,233729,228174,228174,259668,106120,105278,39000],[97531,97531,207351,207351,226677,234236,234236,256068,106621,105775,40090],[101984,101984,215839,215839,229187,254152,254152,269869,108291,107432,41180],[109496,109496,219353,219353,226985,260837,260837,269912,113306,112407,42270],[112956,112956,220595,220595,220595,266734,266734,266734,112956,112060,42270]]}]};
 
     PANEL.markets.forEach((m) => {
       if (m.rows && !m.data) {
         m.data = m.rows.map((r, i) => ({
           y: 2011 + i,
           w: r[0],
-          h: r[1],
-          wl: r[2],
-          hl: r[3],
-          wp: r[4],
-          hp: r[5],
-          wr: r[6],
-          wf: r[7],
-          r: Number((r[1] / r[0]).toFixed(2)),
-          rr: Number((r[5] / r[6]).toFixed(2)),
+          wl: r[1],
+          hd: r[2],
+          hdl: r[3],
+          hdp: r[4],
+          hc: r[5],
+          hcl: r[6],
+          hcp: r[7],
+          wp: r[8],
+          wr: r[9],
+          wf: r[10],
+          rd: Number((r[2] / r[0]).toFixed(2)),
+          rrd: Number((r[4] / r[9]).toFixed(2)),
+          rc: Number((r[5] / r[0]).toFixed(2)),
+          rrc: Number((r[7] / r[9]).toFixed(2)),
         }));
       }
     });
@@ -353,39 +366,78 @@
       "US Heartland": "var(--chart-4)",
     };
 
+    const COMPARE_PALETTE = [
+      "#2563eb", "#dc2626", "#059669", "#d97706",
+      "#7c3aed", "#0891b2", "#db2777", "#4f46e5",
+      "#0d9488", "#ea580c"
+    ];
+
+    const DEFAULT_PREVIEW = ["Silicon Valley (San Jose)", "Toronto", "Vancouver"];
+
+    const HOME_META = {
+      detached: {
+        label: "Detached Home",
+        shortLabel: "Detached",
+        noun: "detached",
+        linMin: 0,
+        linMax: 2000000,
+        logMin: 100000,
+        logMax: 2100000,
+        linTicks: [0, 400000, 800000, 1200000, 1600000, 2000000],
+        logTicks: [100000, 150000, 250000, 400000, 650000, 1000000, 1500000, 2000000],
+        rays: [
+          { k: 3,  label: "3× Affordable" },
+          { k: 5,  label: "5× Stretched" },
+          { k: 8,  label: "8× Severely Priced" },
+          { k: 10, label: "10×" },
+        ],
+      },
+      condo: {
+        label: "Condo / Apartment",
+        shortLabel: "Condo / Apt",
+        noun: "condo",
+        linMin: 0,
+        linMax: 1100000,
+        logMin: 80000,
+        logMax: 1150000,
+        linTicks: [0, 200000, 400000, 600000, 800000, 1000000],
+        logTicks: [100000, 150000, 225000, 350000, 500000, 750000, 1050000],
+        rays: [
+          { k: 2, label: "2×" },
+          { k: 3, label: "3× Affordable" },
+          { k: 5, label: "5× Stretched" },
+          { k: 8, label: "8× Severely Priced" },
+        ],
+      },
+    };
+
     const BASIS_META = {
       nominal: {
         short: "Nominal USD",
         wageTitle: "Avg. Tech-Industry Wage (Nominal USD, FX)",
-        homeTitleLin: "Typical Home Value (Nominal USD, FX)",
-        homeTitleLog: "Typical Home Value (Nominal USD, Log)",
-        inspWageHdr: "Nom. Wage",
-        inspHomeHdr: "Nom. Home",
-        inspRatioHdr: "Price / Wage",
-        sparkTitle: "15-Year Home-Price-to-Wage Ratio (2011–2026)",
-        explain: "Market exchange rates (0.99 → 1.42 CAD/USD) in current-year dollars · Best for U.S. employer hiring costs & cross-border USD arbitrage.",
+        homeSuffixLin: "(Nominal USD, FX)",
+        homeSuffixLog: "(Nominal USD, Log)",
+        tblWageHdr: "Nom. Wage",
+        tblRatioHdr: "Price / Wage",
+        explain: "Market exchange rates (0.99 → 1.42 CAD/USD) in current-year dollars · Best for U.S. employer hiring costs & cross-border USD comparisons.",
       },
       real_ppp: {
         short: "Real 2026 Int'l $",
         wageTitle: "Real Tech-Industry Wage (2026 Int'l $, PPP)",
-        homeTitleLin: "Real Typical Home Value (2026 Int'l $, PPP)",
-        homeTitleLog: "Real Typical Home Value (2026 Int'l $, Log)",
-        inspWageHdr: "Real PPP Wage",
-        inspHomeHdr: "Real PPP Home",
-        inspRatioHdr: "Price / Wage",
-        sparkTitle: "15-Year Home-Price-to-Wage Ratio (Identical in Nominal & PPP)",
+        homeSuffixLin: "(2026 Int'l $, PPP)",
+        homeSuffixLog: "(2026 Int'l $, Log)",
+        tblWageHdr: "Real PPP Wage",
+        tblRatioHdr: "Price / Wage",
         explain: "Inflation-adjusted to constant 2026 dollars (BLS CPI-U & StatCan CPI) + World Bank/OECD Consumption PPP (1.25 CAD/Int'l $) · Removes FX noise & inflation drift.",
       },
       ex_housing_rpp: {
         short: "Ex-Housing Regional PPP",
         wageTitle: "Ex-Housing Local Tech Wage (2026 Int'l $)",
-        homeTitleLin: "Real Typical Home Value (2026 Int'l $, Unadj.)",
-        homeTitleLog: "Real Typical Home Value (2026 Int'l $, Log)",
-        inspWageHdr: "Ex-H. PPP Wage",
-        inspHomeHdr: "Real PPP Home",
-        inspRatioHdr: "Ex-H. Multiple",
-        sparkTitle: "15-Year Home Price ÷ Ex-Housing-Adjusted Wage (Zero Double-Counting)",
-        explain: "Deflates tech wages by non-housing local prices (BEA 2024 ex-rent RPP; StatCan ex-shelter) while leaving home prices unadjusted · Watch Austin beat Boston & Montreal beat Miami.",
+        homeSuffixLin: "(2026 Int'l $, Unadj.)",
+        homeSuffixLog: "(2026 Int'l $, Log)",
+        tblWageHdr: "Ex-H. Wage",
+        tblRatioHdr: "Ex-H. Multiple",
+        explain: "Deflates tech wages by non-housing local prices (BEA 2024 ex-rent RPP; StatCan ex-shelter) while leaving home prices unadjusted.",
       },
     };
 
@@ -399,15 +451,12 @@
       return "AI Wage Boom & Rate Stabilization";
     }
 
-    // Geometry & fixed cross-mode scales so toggling basis or flipping axes morphs bubbles on a stable grid
+    // Geometry & scales
     const W = 980, H = 510;
     const PAD = { top: 28, right: 34, bottom: 54, left: 78 };
     const PW = W - PAD.left - PAD.right;
     const PH = H - PAD.top - PAD.bottom;
-
     const W_MIN = 48000, W_MAX = 248000;
-    const H_MIN_LIN = 0, H_MAX_LIN = 1750000;
-    const H_MIN_LOG = 95000, H_MAX_LOG = 1850000;
 
     let state = {
       t: 2011.0,
@@ -418,6 +467,11 @@
       flipMorphFrom: 0,
       flipMorphDur: 380,
       flipBlend: 0,
+      homeType: "detached",
+      prevHomeType: "detached",
+      homeMorphStart: null,
+      homeMorphDur: 380,
+      homeBlend: 1,
       basis: "real_ppp",
       prevBasis: "real_ppp",
       basisMorphStart: null,
@@ -427,36 +481,38 @@
       scale: "linear",
       trailMode: "pinned",
       pins: new Set(),
-      focusedMarket: "Silicon Valley (San Jose)",
+      previewList: [...DEFAULT_PREVIEW],
+      subMetric: "price",
       hoveredMarket: null,
     };
 
     const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("en-US");
-    const fmtCAD = (n) => "CA$" + Math.round(n).toLocaleString("en-US");
+    const fmtCompact = (n) => n >= 1e6
+      ? "$" + (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M"
+      : "$" + Math.round(n / 1000) + "k";
 
     function normWage(wage) {
       return (wage - W_MIN) / (W_MAX - W_MIN);
     }
 
-    function normHome(home) {
+    function normHomeFor(home, homeType) {
+      const hm = HOME_META[homeType];
       if (state.scale === "log") {
-        const clamped = Math.max(H_MIN_LOG, Math.min(H_MAX_LOG, home));
-        return (Math.log(clamped) - Math.log(H_MIN_LOG)) / (Math.log(H_MAX_LOG) - Math.log(H_MIN_LOG));
+        const clamped = Math.max(hm.logMin, Math.min(hm.logMax, home));
+        return (Math.log(clamped) - Math.log(hm.logMin)) / (Math.log(hm.logMax) - Math.log(hm.logMin));
       }
-      const clamped = Math.max(H_MIN_LIN, Math.min(H_MAX_LIN, home));
-      return (clamped - H_MIN_LIN) / (H_MAX_LIN - H_MIN_LIN);
+      const clamped = Math.max(hm.linMin, Math.min(hm.linMax, home));
+      return (clamped - hm.linMin) / (hm.linMax - hm.linMin);
     }
 
-    function pxX(wage, home) {
+    function pxX(wage, nh) {
       const nw = normWage(wage);
-      const nh = normHome(home);
       const f = nw + (nh - nw) * state.flipBlend;
       return PAD.left + f * PW;
     }
 
-    function pxY(wage, home) {
+    function pxY(wage, nh) {
       const nw = normWage(wage);
-      const nh = normHome(home);
       const f = nh + (nw - nh) * state.flipBlend;
       return PAD.top + PH - f * PH;
     }
@@ -465,20 +521,40 @@
       return 6.5 + Math.sqrt(workforce / 400000) * 24;
     }
 
-    function pointForBasis(d, basisKey) {
-      if (basisKey === "nominal") return { x: d.w, y: d.h, ratio: d.r };
-      if (basisKey === "real_ppp") return { x: d.wp, y: d.hp, ratio: d.r };
-      return { x: d.wr, y: d.hp, ratio: d.rr };
+    function pointFor(d, basisKey, homeType) {
+      const isCondo = homeType === "condo";
+      const hNom = isCondo ? d.hc : d.hd;
+      const hPpp = isCondo ? d.hcp : d.hdp;
+      const rStd = isCondo ? d.rc : d.rd;
+      const rEx  = isCondo ? d.rrc : d.rrd;
+      if (basisKey === "nominal") return { x: d.w, y: hNom, ratio: rStd };
+      if (basisKey === "real_ppp") return { x: d.wp, y: hPpp, ratio: rStd };
+      return { x: d.wr, y: hPpp, ratio: rEx };
     }
 
-    function blendedPoint(d) {
-      const cur = pointForBasis(d, state.basis);
+    function pointWithBasisBlend(d, homeType) {
+      const cur = pointFor(d, state.basis, homeType);
       if (state.basisBlend >= 0.999 || state.prevBasis === state.basis) return cur;
-      const prev = pointForBasis(d, state.prevBasis);
+      const prev = pointFor(d, state.prevBasis, homeType);
       const b = state.basisBlend;
       const x = prev.x + (cur.x - prev.x) * b;
       const y = prev.y + (cur.y - prev.y) * b;
       return { x, y, ratio: y / x };
+    }
+
+    function blendedPoint(d) {
+      const cur = pointWithBasisBlend(d, state.homeType);
+      const curNh = normHomeFor(cur.y, state.homeType);
+      if (state.homeBlend >= 0.999 || state.prevHomeType === state.homeType) {
+        return { x: cur.x, y: cur.y, nh: curNh, ratio: cur.ratio };
+      }
+      const prev = pointWithBasisBlend(d, state.prevHomeType);
+      const prevNh = normHomeFor(prev.y, state.prevHomeType);
+      const b = state.homeBlend;
+      const x = prev.x + (cur.x - prev.x) * b;
+      const y = prev.y + (cur.y - prev.y) * b;
+      const nh = prevNh + (curNh - prevNh) * b;
+      return { x, y, nh, ratio: y / x };
     }
 
     function interpMarket(m, t) {
@@ -493,21 +569,19 @@
       const pb = blendedPoint(b);
       const x = lerp(pa.x, pb.x);
       const y = lerp(pa.y, pb.y);
-      const wNom = lerp(a.w, b.w);
-      const hNom = lerp(a.h, b.h);
+      const nh = lerp(pa.nh, pb.nh);
+      const isCondo = state.homeType === "condo";
       const wl = lerp(a.wl, b.wl);
-      const hl = lerp(a.hl, b.hl);
+      const hl = lerp(isCondo ? a.hcl : a.hdl, isCondo ? b.hcl : b.hdl);
       const wf = lerp(a.wf, b.wf);
-      return { x, y, ratio: y / x, rawRatio: hNom / wNom, wNom, hNom, wl, hl, wf };
+      return { x, y, nh, ratio: y / x, wl, hl, wf };
     }
 
     function interpSeries(dict, t) {
       const clamped = Math.max(2011, Math.min(2026, t));
       const y0 = Math.min(2025, Math.floor(clamped));
       const frac = clamped - y0;
-      const a = dict[String(y0)];
-      const b = dict[String(y0 + 1)];
-      return a + (b - a) * frac;
+      return dict[String(y0)] + (dict[String(y0 + 1)] - dict[String(y0)]) * frac;
     }
 
     // Build static SVG layers once
@@ -610,14 +684,13 @@
       axesLayer.innerHTML = "";
 
       const meta = BASIS_META[state.basis];
+      const hm = HOME_META[state.homeType];
       const wageTicks = [60000, 80000, 100000, 120000, 140000, 160000, 180000, 200000, 220000, 240000];
-      const homeTicks = state.scale === "log"
-        ? [100000, 150000, 225000, 350000, 500000, 750000, 1150000, 1700000]
-        : [0, 250000, 500000, 750000, 1000000, 1250000, 1500000, 1750000];
+      const homeTicks = state.scale === "log" ? hm.logTicks : hm.linTicks;
       const fmtTick = (v) => v === 0
         ? "$0"
         : (v >= 1e6
-          ? "$" + (v / 1e6).toFixed(v % 1e6 === 0 ? 1 : 2).replace(/0$/, "").replace(/\.$/, "") + "M"
+          ? "$" + (v / 1e6).toFixed(v % 1e6 === 0 ? 1 : 2).replace(/\.0$/, "").replace(/0$/, "").replace(/\.$/, "") + "M"
           : "$" + Math.round(v / 1000) + "k");
 
       const xTicks = state.flipped ? homeTicks : wageTicks;
@@ -625,7 +698,7 @@
 
       // X Grid & Ticks
       xTicks.forEach((v) => {
-        const x = PAD.left + (state.flipped ? normHome(v) : normWage(v)) * PW;
+        const x = PAD.left + (state.flipped ? normHomeFor(v, state.homeType) : normWage(v)) * PW;
         el("line", {
           x1: x, y1: PAD.top, x2: x, y2: PAD.top + PH,
           stroke: "var(--border)", "stroke-width": "1", "stroke-dasharray": "3,4", opacity: "0.65"
@@ -639,7 +712,7 @@
 
       // Y Grid & Ticks
       yTicks.forEach((v) => {
-        const y = PAD.top + PH - (state.flipped ? normWage(v) : normHome(v)) * PH;
+        const y = PAD.top + PH - (state.flipped ? normWage(v) : normHomeFor(v, state.homeType)) * PH;
         el("line", {
           x1: PAD.left, y1: y, x2: PAD.left + PW, y2: y,
           stroke: "var(--border)", "stroke-width": "1", "stroke-dasharray": "3,4", opacity: "0.65"
@@ -655,7 +728,7 @@
       el("line", { x1: PAD.left, y1: PAD.top + PH, x2: PAD.left + PW, y2: PAD.top + PH, stroke: "var(--border)", "stroke-width": "1.2" }, axesLayer);
       el("line", { x1: PAD.left, y1: PAD.top, x2: PAD.left, y2: PAD.top + PH, stroke: "var(--border)", "stroke-width": "1.2" }, axesLayer);
 
-      const homeAxisTitle = state.scale === "log" ? meta.homeTitleLog : meta.homeTitleLin;
+      const homeAxisTitle = `${hm.label} Price ${state.scale === "log" ? meta.homeSuffixLog : meta.homeSuffixLin}`;
 
       const xTitle = el("text", {
         x: PAD.left + PW / 2, y: H - 10, "text-anchor": "middle",
@@ -670,24 +743,19 @@
       }, axesLayer);
       yTitle.textContent = state.flipped ? meta.wageTitle : homeAxisTitle;
 
-      // Affordability Ratio Rays (3x, 5x, 8x, 10x) drawn at target orientation
-      const targetX = (w, h) => PAD.left + (state.flipped ? normHome(h) : normWage(w)) * PW;
-      const targetY = (w, h) => PAD.top + PH - (state.flipped ? normWage(w) : normHome(h)) * PH;
+      // Affordability Ratio Rays drawn at target orientation & home-type scale
+      const targetX = (w, h) => PAD.left + (state.flipped ? normHomeFor(h, state.homeType) : normWage(w)) * PW;
+      const targetY = (w, h) => PAD.top + PH - (state.flipped ? normWage(w) : normHomeFor(h, state.homeType)) * PH;
+      const minH = state.scale === "log" ? hm.logMin : hm.linMin;
+      const maxHBound = state.scale === "log" ? hm.logMax : hm.linMax;
 
-      const ratios = [
-        { k: 3,  label: "3× Affordable" },
-        { k: 5,  label: "5× Stretched" },
-        { k: 8,  label: "8× Severely Priced" },
-        { k: 10, label: "10×" },
-      ];
-
-      ratios.forEach(({ k, label }) => {
+      hm.rays.forEach(({ k, label }) => {
         const pts = [];
         const steps = 40;
         for (let i = 0; i <= steps; i++) {
           const w = W_MIN + (i / steps) * (W_MAX - W_MIN);
           const h = w * k;
-          if (h >= (state.scale === "log" ? H_MIN_LOG : 0) && h <= (state.scale === "log" ? H_MAX_LOG : H_MAX_LIN) * 1.04) {
+          if (h >= minH && h <= maxHBound * 1.04) {
             pts.push(`${targetX(w, h).toFixed(1)},${targetY(w, h).toFixed(1)}`);
           }
         }
@@ -701,7 +769,7 @@
             opacity: "0.34",
           }, raysLayer);
 
-          const maxH = state.scale === "log" ? H_MAX_LOG * 0.93 : H_MAX_LIN * 0.95;
+          const maxH = maxHBound * (state.scale === "log" ? 0.93 : 0.95);
           const maxW = W_MAX - 12000;
           const lw = Math.min(maxW, maxH / k);
           const lh = lw * k;
@@ -781,17 +849,22 @@
       return state.region === "ALL" || m.region === state.region;
     }
 
-    function updateBasisCopy() {
+    function updateHeaderCopy() {
       const meta = BASIS_META[state.basis];
+      const hm = HOME_META[state.homeType];
       document.getElementById("basisExplain").textContent = meta.explain;
-      document.getElementById("inspWageHdr").textContent = meta.inspWageHdr;
-      document.getElementById("inspHomeHdr").textContent = meta.inspHomeHdr;
-      document.getElementById("inspRatioHdr").textContent = meta.inspRatioHdr;
-      document.getElementById("sparkTitle").textContent = meta.sparkTitle;
+      document.getElementById("tblWageHdr").textContent = meta.tblWageHdr;
+      document.getElementById("tblHomeHdr").textContent = hm.label;
+      document.getElementById("tblRatioHdr").textContent = meta.tblRatioHdr;
+      document.getElementById("subChartCaption").textContent = state.subMetric === "price"
+        ? `${hm.label} Price (2011–2026)`
+        : `${hm.shortLabel} Price ÷ Wage (2011–2026)`;
+      document.getElementById("subChartUnit").textContent = state.subMetric === "price"
+        ? meta.short
+        : (state.basis === "ex_housing_rpp" ? "Ex-Housing Multiple" : "Years of Tech Wage");
     }
 
     function syncBubbleOrder() {
-      // Keep large bubbles behind small bubbles, and pinned bubbles on top (only called when pins change, never during hover)
       const ordered = [...PANEL.markets].sort((a, b) => {
         const ap = state.pins.has(a.market) ? 1 : 0;
         const bp = state.pins.has(b.market) ? 1 : 0;
@@ -801,17 +874,31 @@
       ordered.forEach((m) => bubblesLayer.appendChild(marketNodes[m.market].g));
     }
 
+    function syncPinControls() {
+      const clr = document.getElementById("clearPinsBtn");
+      document.getElementById("pinCount").textContent = String(state.pins.size);
+      clr.classList.toggle("hidden", state.pins.size === 0);
+    }
+
+    function activeCompareMarkets() {
+      const names = state.pins.size > 0 ? [...state.pins] : state.previewList;
+      return names
+        .map((name) => PANEL.markets.find((m) => m.market === name))
+        .filter(Boolean);
+    }
+
     function renderFrame() {
       const yrDisplay = Math.round(state.t);
       const fx = interpSeries(PANEL.cad_per_usd, state.t);
+      const hm = HOME_META[state.homeType];
 
       wmYear.textContent = String(yrDisplay);
       if (state.basis === "nominal") {
-        wmEra.textContent = `${getEra(state.t)} · Market FX: 1 USD = ${fx.toFixed(2)} CAD`;
+        wmEra.textContent = `${hm.label} · ${getEra(state.t)} · FX 1 USD = ${fx.toFixed(2)} CAD`;
       } else if (state.basis === "real_ppp") {
-        wmEra.textContent = `${getEra(state.t)} · Constant 2026 Int'l $ · PPP ${PANEL.ca_ppp_2026.toFixed(2)} CAD`;
+        wmEra.textContent = `${hm.label} · ${getEra(state.t)} · 2026 Int'l $ (PPP ${PANEL.ca_ppp_2026.toFixed(2)})`;
       } else {
-        wmEra.textContent = `${getEra(state.t)} · Ex-Housing Local RPP Adjusted (Zero Double-Counting)`;
+        wmEra.textContent = `${hm.label} · ${getEra(state.t)} · Ex-Housing Regional RPP`;
       }
 
       const hasPins = state.pins.size > 0;
@@ -834,8 +921,8 @@
         }
         node.g.style.display = "";
 
-        const cx = pxX(pt.x, pt.y);
-        const cy = pxY(pt.x, pt.y);
+        const cx = pxX(pt.x, pt.nh);
+        const cy = pxY(pt.x, pt.nh);
         const r = rScale(pt.wf);
         node.cx = cx;
         node.cy = cy;
@@ -877,7 +964,7 @@
           const pts = [];
           for (let i = 0; i <= maxIdx; i++) {
             const bp = blendedPoint(m.data[i]);
-            pts.push(`${pxX(bp.x, bp.y).toFixed(1)},${pxY(bp.x, bp.y).toFixed(1)}`);
+            pts.push(`${pxX(bp.x, bp.nh).toFixed(1)},${pxY(bp.x, bp.nh).toFixed(1)}`);
           }
           pts.push(`${cx.toFixed(1)},${cy.toFixed(1)}`);
           node.trailPath.setAttribute("d", "M " + pts.join(" L "));
@@ -889,8 +976,8 @@
             [2011, 2016, 2022].forEach((my) => {
               if (my <= Math.floor(state.t) && my < Math.round(state.t)) {
                 const bp = blendedPoint(m.data[my - 2011]);
-                const mx = pxX(bp.x, bp.y);
-                const myp = pxY(bp.x, bp.y);
+                const mx = pxX(bp.x, bp.nh);
+                const myp = pxY(bp.x, bp.nh);
                 el("circle", {
                   cx: mx.toFixed(1), cy: myp.toFixed(1), r: "3.2",
                   fill: node.color, stroke: "var(--card)", "stroke-width": "1.2", opacity: "0.9"
@@ -911,95 +998,255 @@
       });
 
       document.getElementById("yearSlider").value = state.t.toFixed(2);
-      renderInspector();
+      renderComparison();
     }
 
-    function renderInspector() {
-      const m = PANEL.markets.find((x) => x.market === state.focusedMarket) || PANEL.markets[0];
-      const pt = interpMarket(m, state.t);
-      const d11 = m.data[0];
-      const p11 = blendedPoint(d11);
-      const ratioKey = state.basis === "ex_housing_rpp" ? "rr" : "r";
-      const peakPt = m.data.reduce((best, d) => (d[ratioKey] > best[ratioKey] ? d : best), m.data[0]);
+    function renderComparison() {
+      const markets = activeCompareMarkets();
       const yrDisplay = Math.round(state.t);
+      const isUserPins = state.pins.size > 0;
 
-      document.getElementById("inspDot").style.background = REGION_COLORS[m.region];
-      document.getElementById("inspTitle").textContent = m.market;
-      const rankLabel = m.rank === 1 ? "CBRE #1 (Bay Area split)" : `CBRE #${m.rank}`;
-      document.getElementById("inspBadge").textContent = `${m.region} · ${rankLabel}`;
-      document.getElementById("inspRppPill").textContent = `Ex-Housing RPP: ${m.rpp_ex.toFixed(1)} (All-Items: ${m.rpp_all.toFixed(1)})`;
       document.querySelectorAll(".inspYr").forEach((s) => (s.textContent = String(yrDisplay)));
-
-      const wPct = ((pt.x - p11.x) / p11.x) * 100;
-      const hPct = ((pt.y - p11.y) / p11.y) * 100;
-      const wfPct = ((pt.wf - d11.wf) / d11.wf) * 100;
-
-      document.getElementById("inspWage").textContent = fmtMoney(pt.x);
-      document.getElementById("inspWageDelta").textContent = `${wPct >= 0 ? "+" : ""}${wPct.toFixed(1)}% vs 2011`;
-
-      document.getElementById("inspHome").textContent = fmtMoney(pt.y);
-      document.getElementById("inspHomeDelta").textContent = `${hPct >= 0 ? "+" : ""}${hPct.toFixed(1)}% vs 2011`;
-
-      document.getElementById("inspRatio").textContent = pt.ratio.toFixed(2) + "×";
-      document.getElementById("inspRatioPeak").textContent = `Peak ${peakPt[ratioKey].toFixed(2)}× (${peakPt.y})`;
-
-      document.getElementById("inspWf").textContent = Math.round(pt.wf).toLocaleString("en-US");
-      document.getElementById("inspWfDelta").textContent = `${wfPct >= 0 ? "+" : ""}${wfPct.toFixed(0)}% vs 2011`;
-
-      const localEl = document.getElementById("inspLocalNote");
-      if (m.currency === "CAD") {
-        localEl.textContent = `Nominal CAD (${yrDisplay}): ${fmtCAD(pt.wl)} wage · ${fmtCAD(pt.hl)} home`;
-      } else if (state.basis === "ex_housing_rpp") {
-        localEl.textContent = `Raw Price/Wage: ${pt.rawRatio.toFixed(2)}× · Ex-Housing RPP ${m.rpp_ex.toFixed(1)}`;
+      const hintEl = document.getElementById("compareHint");
+      if (isUserPins) {
+        hintEl.textContent = `${markets.length} selected · Click bubbles above to add or remove`;
+      } else if (markets.length > 0) {
+        hintEl.textContent = "Sample comparison · Click any bubble above to pick your own cities";
       } else {
-        localEl.textContent = `2011 ratio: ${d11[ratioKey].toFixed(2)}× → 2026: ${m.data[15][ratioKey].toFixed(2)}×`;
+        hintEl.textContent = "Click any bubble above to add cities";
+      }
+      document.getElementById("compareClearBtn").classList.toggle("hidden", markets.length === 0);
+
+      const emptyEl = document.getElementById("compareEmpty");
+      const tableEl = document.getElementById("compareTable");
+      const tbody = document.getElementById("compareTableBody");
+      const footEl = document.getElementById("compareFootnote");
+      const subSvg = document.getElementById("compareSvg");
+
+      emptyEl.classList.toggle("hidden", markets.length > 0);
+      tableEl.classList.toggle("hidden", markets.length === 0);
+
+      subSvg.innerHTML = "";
+      if (markets.length === 0) {
+        tbody.innerHTML = "";
+        footEl.textContent = "";
+        const SW = 460, SH = 225;
+        el("rect", {
+          x: 1, y: 1, width: SW - 2, height: SH - 2, rx: 8,
+          fill: "var(--content)", "fill-opacity": "0.45",
+          stroke: "var(--border)", "stroke-dasharray": "4,4"
+        }, subSvg);
+        const msg = el("text", {
+          x: SW / 2, y: SH / 2 + 4, "text-anchor": "middle",
+          fill: "var(--muted-foreground)", "font-size": "12"
+        }, subSvg);
+        msg.textContent = "Click bubbles in the main chart to plot cities here";
+        return;
       }
 
-      // Draw 15-year ratio sparkline
-      const sp = document.getElementById("sparkSvg");
-      sp.innerHTML = "";
-      const SW = 560, SH = 72, spL = 36, spR = 16, spT = 10, spB = 20;
-      const vals = m.data.map((d) => blendedPoint(d).ratio);
-      const minR = Math.max(0, Math.min(...vals) - 0.6);
-      const maxR = Math.max(...vals) + 0.6;
-      const sx = (yr) => spL + ((yr - 2011) / 15) * (SW - spL - spR);
-      const sy = (val) => spT + (SH - spT - spB) * (1 - (val - minR) / (maxR - minR));
-      const col = REGION_COLORS[m.region];
-
-      [minR + (maxR - minR) * 0.2, maxR - (maxR - minR) * 0.15].forEach((rv) => {
-        const yv = sy(rv);
-        el("line", { x1: spL, y1: yv, x2: SW - spR, y2: yv, stroke: "var(--border)", "stroke-dasharray": "3,3" }, sp);
-        const tl = el("text", { x: spL - 5, y: yv + 4, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": "12", class: "tab-nums" }, sp);
-        tl.textContent = rv.toFixed(1) + "×";
+      // Build series data & colors for each selected city
+      const series = markets.map((m, idx) => {
+        const color = COMPARE_PALETTE[idx % COMPARE_PALETTE.length];
+        const pts = m.data.map((d) => {
+          const bp = blendedPoint(d);
+          return {
+            y: d.y,
+            val: state.subMetric === "price" ? bp.y : bp.ratio,
+          };
+        });
+        const cur = interpMarket(m, state.t);
+        const curVal = state.subMetric === "price" ? cur.y : cur.ratio;
+        const p11 = blendedPoint(m.data[0]);
+        return { m, color, pts, cur, curVal, p11 };
       });
 
-      const fullPts = m.data.map((d, i) => `${sx(d.y).toFixed(1)},${sy(vals[i]).toFixed(1)}`).join(" ");
-      el("polyline", { points: fullPts, fill: "none", stroke: "var(--border)", "stroke-width": "2" }, sp);
+      // Render compact side-by-side over-time SVG (460 x 225)
+      const SW = 460, SH = 225;
+      const mL = 54, mR = 92, mT = 16, mB = 26;
+      const pW = SW - mL - mR;
+      const pH = SH - mT - mB;
 
-      const curPts = [];
-      for (let i = 0; i <= Math.floor(state.t) - 2011; i++) {
-        curPts.push(`${sx(m.data[i].y).toFixed(1)},${sy(vals[i]).toFixed(1)}`);
+      const allVals = series.flatMap((s) => s.pts.map((p) => p.val));
+      const rawMax = Math.max(...allVals);
+      const rawMin = Math.min(...allVals);
+
+      let yMin, yMax, yTicks;
+      if (state.subMetric === "price") {
+        yMin = 0;
+        const step = rawMax > 1300000 ? 400000 : rawMax > 750000 ? 250000 : rawMax > 400000 ? 150000 : 100000;
+        yMax = Math.ceil((rawMax * 1.08) / step) * step;
+        yTicks = [];
+        for (let v = 0; v <= yMax; v += step) yTicks.push(v);
+      } else {
+        yMin = 0;
+        const step = rawMax > 12 ? 4 : rawMax > 6 ? 2 : 1;
+        yMax = Math.max(step * 2, Math.ceil((rawMax * 1.1) / step) * step);
+        yTicks = [];
+        for (let v = 0; v <= yMax; v += step) yTicks.push(v);
       }
-      curPts.push(`${sx(state.t).toFixed(1)},${sy(pt.ratio).toFixed(1)}`);
-      el("polyline", { points: curPts.join(" "), fill: "none", stroke: col, "stroke-width": "2.6", "stroke-linecap": "round" }, sp);
 
-      el("circle", { cx: sx(state.t).toFixed(1), cy: sy(pt.ratio).toFixed(1), r: "4.5", fill: col, stroke: "var(--card)", "stroke-width": "1.6" }, sp);
+      const sx = (yr) => mL + ((yr - 2011) / 15) * pW;
+      const sy = (val) => mT + pH - ((val - yMin) / (yMax - yMin)) * pH;
 
-      [2011, 2016, 2022, 2026].forEach((yr) => {
-        const tx = el("text", { x: sx(yr), y: SH - 3, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "12", class: "tab-nums" }, sp);
+      // Horizontal gridlines & Y ticks
+      yTicks.forEach((v) => {
+        const y = sy(v);
+        el("line", {
+          x1: mL, y1: y, x2: mL + pW, y2: y,
+          stroke: "var(--border)", "stroke-width": "1", "stroke-dasharray": "3,3", opacity: "0.6"
+        }, subSvg);
+        const tl = el("text", {
+          x: mL - 7, y: y + 4, "text-anchor": "end",
+          fill: "var(--muted-foreground)", "font-size": "11", class: "tab-nums"
+        }, subSvg);
+        tl.textContent = state.subMetric === "price"
+          ? (v === 0 ? "$0" : fmtCompact(v))
+          : v.toFixed(0) + "×";
+      });
+
+      // X-axis baseline & year ticks
+      el("line", { x1: mL, y1: mT + pH, x2: mL + pW, y2: mT + pH, stroke: "var(--border)", "stroke-width": "1.1" }, subSvg);
+      [2011, 2014, 2017, 2020, 2023, 2026].forEach((yr) => {
+        const x = sx(yr);
+        const tx = el("text", {
+          x, y: SH - 6, "text-anchor": "middle",
+          fill: "var(--muted-foreground)", "font-size": "11", class: "tab-nums"
+        }, subSvg);
         tx.textContent = String(yr);
       });
+
+      // Playhead vertical line
+      const phX = sx(state.t);
+      el("line", {
+        x1: phX.toFixed(1), y1: mT, x2: phX.toFixed(1), y2: mT + pH,
+        stroke: "var(--muted-foreground)", "stroke-width": "1", "stroke-dasharray": "3,3", opacity: "0.55"
+      }, subSvg);
+
+      // Draw each city's trajectory
+      const endLabels = [];
+      const maxIdx = Math.floor(state.t) - 2011;
+      series.forEach((s) => {
+        const fullPts = s.pts.map((p) => `${sx(p.y).toFixed(1)},${sy(p.val).toFixed(1)}`).join(" ");
+        el("polyline", {
+          points: fullPts, fill: "none", stroke: s.color,
+          "stroke-width": "1.6", opacity: "0.24"
+        }, subSvg);
+
+        const curPts = [];
+        for (let i = 0; i <= maxIdx; i++) {
+          curPts.push(`${sx(s.pts[i].y).toFixed(1)},${sy(s.pts[i].val).toFixed(1)}`);
+        }
+        curPts.push(`${phX.toFixed(1)},${sy(s.curVal).toFixed(1)}`);
+        el("polyline", {
+          points: curPts.join(" "), fill: "none", stroke: s.color,
+          "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round"
+        }, subSvg);
+
+        el("circle", {
+          cx: phX.toFixed(1), cy: sy(s.curVal).toFixed(1), r: "4",
+          fill: s.color, stroke: "var(--card)", "stroke-width": "1.5"
+        }, subSvg);
+
+        const endVal = s.pts[15].val;
+        endLabels.push({
+          text: s.m.short,
+          color: s.color,
+          rawY: sy(endVal),
+          y: sy(endVal),
+        });
+      });
+
+      // De-overlap right-hand end labels
+      endLabels.sort((a, b) => a.rawY - b.rawY);
+      const minGap = 13;
+      for (let i = 1; i < endLabels.length; i++) {
+        if (endLabels[i].y - endLabels[i - 1].y < minGap) {
+          endLabels[i].y = endLabels[i - 1].y + minGap;
+        }
+      }
+      if (endLabels.length > 0 && endLabels[endLabels.length - 1].y > mT + pH) {
+        endLabels[endLabels.length - 1].y = mT + pH;
+        for (let i = endLabels.length - 2; i >= 0; i--) {
+          if (endLabels[i + 1].y - endLabels[i].y < minGap) {
+            endLabels[i].y = endLabels[i + 1].y - minGap;
+          }
+        }
+      }
+      endLabels.forEach((lbl) => {
+        const clampedY = Math.max(mT + 8, Math.min(mT + pH + 2, lbl.y));
+        const txt = el("text", {
+          x: mL + pW + 7, y: (clampedY + 3.5).toFixed(1),
+          fill: lbl.color, "font-size": "11", "font-weight": "600"
+        }, subSvg);
+        txt.textContent = lbl.text;
+      });
+
+      // Render simplified city numbers table on right
+      tbody.innerHTML = series.map((s) => {
+        const wPct = ((s.cur.x - s.p11.x) / s.p11.x) * 100;
+        const hPct = ((s.cur.y - s.p11.y) / s.p11.y) * 100;
+        const wSign = wPct >= 0 ? "+" : "";
+        const hSign = hPct >= 0 ? "+" : "";
+        const ratioColor = s.cur.ratio < 3.5
+          ? "var(--success)"
+          : s.cur.ratio <= 5.5
+            ? "var(--warning)"
+            : "var(--error)";
+        return `
+          <tr class="hover:bg-[var(--content)]/50 transition-colors">
+            <td class="py-2 pr-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}"></span>
+                <div class="min-w-0">
+                  <div class="font-semibold text-[var(--foreground)] truncate">${s.m.short}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">${s.m.region}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-2 px-2 text-right">
+              <div class="font-medium text-[var(--foreground)]">${fmtMoney(s.cur.x)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${wSign}${wPct.toFixed(0)}% vs '11</div>
+            </td>
+            <td class="py-2 px-2 text-right">
+              <div class="font-medium text-[var(--foreground)]">${fmtMoney(s.cur.y)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${hSign}${hPct.toFixed(0)}% vs '11</div>
+            </td>
+            <td class="py-2 pl-2 pr-1 text-right">
+              <div class="font-bold" style="color:${ratioColor}">${s.cur.ratio.toFixed(1)}×</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${s.p11.ratio.toFixed(1)}× in '11</div>
+            </td>
+            <td class="py-2 text-right">
+              <button data-remove-market="${s.m.market.replace(/"/g, "&quot;")}" class="remove-city-btn w-5 h-5 inline-flex items-center justify-center rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Remove ${s.m.short}">×</button>
+            </td>
+          </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".remove-city-btn").forEach((btn) => {
+        btn.addEventListener("click", () => removeComparedCity(btn.dataset.removeMarket));
+      });
+
+      const hm = HOME_META[state.homeType];
+      const meta = BASIS_META[state.basis];
+      footEl.textContent = `${yrDisplay} values shown in ${meta.short} · ${hm.label} prices · % change vs. 2011.`;
+    }
+
+    function removeComparedCity(market) {
+      if (state.pins.size > 0) {
+        state.pins.delete(market);
+        if (state.pins.size === 0) state.previewList = [];
+        syncBubbleOrder();
+        syncPinControls();
+        renderFrame();
+      } else {
+        state.previewList = state.previewList.filter((name) => name !== market);
+        renderComparison();
+      }
     }
 
     // Compact self-dismissing hover pill with geometric SVG hit-testing
-    // (avoids dropped mouseleave events during animation & hides automatically when moving bubbles drift away)
     const tooltip = document.getElementById("tooltip");
     const plotWrap = document.getElementById("plotWrap");
-    let lastPointer = null; // { clientX, clientY } while pointer is inside plotWrap
-
-    const fmtCompact = (n) => n >= 1e6
-      ? "$" + (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M"
-      : "$" + Math.round(n / 1000) + "k";
+    let lastPointer = null;
 
     function hitTestBubble(clientX, clientY) {
       const rect = svg.getBoundingClientRect();
@@ -1008,7 +1255,6 @@
       const sy = ((clientY - rect.top) / rect.height) * H;
       if (sx < 0 || sx > W || sy < 0 || sy > H) return null;
 
-      // Prefer pinned bubbles, then smaller bubbles on top
       let best = null;
       let bestScore = Infinity;
       for (const m of PANEL.markets) {
@@ -1031,11 +1277,12 @@
 
     function updateTooltipPill(m, clientX, clientY) {
       const pt = interpMarket(m, state.t);
+      const noun = HOME_META[state.homeType].noun;
       document.getElementById("ttDot").style.background = REGION_COLORS[m.region];
       document.getElementById("ttName").textContent = m.short;
       document.getElementById("ttStats").textContent = state.flipped
-        ? `${fmtCompact(pt.y)} home · ${fmtCompact(pt.x)} wage`
-        : `${fmtCompact(pt.x)} wage · ${fmtCompact(pt.y)} home`;
+        ? `${fmtCompact(pt.y)} ${noun} · ${fmtCompact(pt.x)} wage`
+        : `${fmtCompact(pt.x)} wage · ${fmtCompact(pt.y)} ${noun}`;
       document.getElementById("ttRatio").textContent = pt.ratio.toFixed(2) + "×";
       tooltip.classList.remove("hidden");
 
@@ -1067,7 +1314,6 @@
       if (hit) {
         const changed = state.hoveredMarket !== hit.market;
         state.hoveredMarket = hit.market;
-        state.focusedMarket = hit.market;
         updateTooltipPill(hit, lastPointer.clientX, lastPointer.clientY);
         if (changed && !fromFrame) renderFrame();
       } else {
@@ -1096,37 +1342,23 @@
       if (clearHover()) renderFrame();
     }, { passive: true });
 
-    // Metro Quick-Pin Chips
-    function renderMetroChips() {
-      const wrap = document.getElementById("metroChips");
-      wrap.innerHTML = "";
-      PANEL.markets.forEach((m) => {
-        const pinned = state.pins.has(m.market);
-        const btn = document.createElement("button");
-        btn.className = `text-xs px-2 py-1 rounded-md border transition-colors inline-flex items-center gap-1.5 ${pinned ? "pill-active font-semibold" : "pill-idle"}`;
-        btn.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${pinned ? "var(--primary-foreground)" : REGION_COLORS[m.region]}"></span>${m.short}`;
-        btn.addEventListener("click", () => togglePin(m.market));
-        btn.addEventListener("mouseenter", () => {
-          state.focusedMarket = m.market;
-          renderInspector();
-        });
-        wrap.appendChild(btn);
-      });
-
-      const clr = document.getElementById("clearPinsBtn");
-      document.getElementById("pinCount").textContent = String(state.pins.size);
-      clr.classList.toggle("hidden", state.pins.size === 0);
-    }
-
     function togglePin(market) {
       if (state.pins.has(market)) {
         state.pins.delete(market);
+        if (state.pins.size === 0) state.previewList = [];
       } else {
         state.pins.add(market);
-        state.focusedMarket = market;
       }
       syncBubbleOrder();
-      renderMetroChips();
+      syncPinControls();
+      renderFrame();
+    }
+
+    function clearAllSelections() {
+      state.pins.clear();
+      state.previewList = [];
+      syncBubbleOrder();
+      syncPinControls();
       renderFrame();
     }
 
@@ -1135,6 +1367,29 @@
       document.getElementById("playIcon").textContent = val ? "❚❚" : "▶";
       document.getElementById("playText").textContent = val ? "Pause" : (state.t >= 2025.98 ? "Replay" : "Play");
     }
+
+    function setHomeType(nextType) {
+      if (nextType === state.homeType) return;
+      state.prevHomeType = state.homeType;
+      state.homeType = nextType;
+      state.homeMorphStart = performance.now();
+      state.homeBlend = 0;
+
+      document.querySelectorAll(".hometype-btn").forEach((b) => {
+        const active = b.dataset.hometype === nextType;
+        b.classList.toggle("basis-active", active);
+        b.classList.toggle("basis-idle", !active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      updateHeaderCopy();
+      drawAxesAndRays();
+      renderFrame();
+    }
+
+    document.querySelectorAll(".hometype-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setHomeType(btn.dataset.hometype));
+    });
 
     function setBasis(nextBasis) {
       if (nextBasis === state.basis) return;
@@ -1150,13 +1405,27 @@
         b.setAttribute("aria-selected", active ? "true" : "false");
       });
 
-      updateBasisCopy();
+      updateHeaderCopy();
       drawAxesAndRays();
       renderFrame();
     }
 
     document.querySelectorAll(".basis-btn").forEach((btn) => {
       btn.addEventListener("click", () => setBasis(btn.dataset.basis));
+    });
+
+    document.querySelectorAll(".submetric-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.subMetric = btn.dataset.submetric;
+        document.querySelectorAll(".submetric-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("pill-active", active);
+          b.classList.toggle("pill-idle", !active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        updateHeaderCopy();
+        renderComparison();
+      });
     });
 
     // Playback & filter bindings
@@ -1252,14 +1521,17 @@
       btn.addEventListener("click", () => setTrailMode(btn.dataset.trail));
     });
 
-    document.getElementById("clearPinsBtn").addEventListener("click", () => {
+    document.getElementById("clearPinsBtn").addEventListener("click", clearAllSelections);
+    document.getElementById("compareClearBtn").addEventListener("click", clearAllSelections);
+    document.getElementById("restorePreviewBtn").addEventListener("click", () => {
       state.pins.clear();
+      state.previewList = [...DEFAULT_PREVIEW];
       syncBubbleOrder();
-      renderMetroChips();
+      syncPinControls();
       renderFrame();
     });
 
-    // Keyboard shortcuts: Space to play/pause, 1/2/3 to switch PPP basis, F to flip axes, Esc to dismiss popover
+    // Keyboard shortcuts: Space play/pause, 1/2/3 PPP basis, H home type, F flip axes, Esc dismiss popover
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         lastPointer = null;
@@ -1277,12 +1549,14 @@
         setBasis("real_ppp");
       } else if (e.key === "3") {
         setBasis("ex_housing_rpp");
+      } else if (e.key === "h" || e.key === "H") {
+        setHomeType(state.homeType === "detached" ? "condo" : "detached");
       } else if (e.key === "f" || e.key === "F") {
         toggleFlipAxes();
       }
     });
 
-    // Smooth requestAnimationFrame loop (handles timeline playback, basis/flip morphing, & drift hit-test)
+    // Smooth requestAnimationFrame loop
     let lastTs = null;
     const BASE_YEARS_PER_SEC = 1.15;
 
@@ -1301,6 +1575,17 @@
           state.basisMorphStart = null;
           state.basisBlend = 1;
           state.prevBasis = state.basis;
+        }
+      }
+
+      if (state.homeMorphStart !== null) {
+        const raw = Math.min(1, (ts - state.homeMorphStart) / state.homeMorphDur);
+        state.homeBlend = 1 - Math.pow(1 - raw, 3);
+        needsRender = true;
+        if (raw >= 1) {
+          state.homeMorphStart = null;
+          state.homeBlend = 1;
+          state.prevHomeType = state.homeType;
         }
       }
 
@@ -1336,10 +1621,10 @@
 
     // Init
     syncScaleLabels();
-    updateBasisCopy();
+    updateHeaderCopy();
     drawAxesAndRays();
     syncBubbleOrder();
-    renderMetroChips();
+    syncPinControls();
     renderFrame();
     requestAnimationFrame(tick);
   </script>

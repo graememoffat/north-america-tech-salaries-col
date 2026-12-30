@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Generate the standalone 2026 Top 50 Metros interactive scatter plot and CBRE scorecard
-table for both output/salaries_vs_home_prices.html and docs/baseline-2026.html.
+table (with Detached Home vs. Condo/Apartment toggle) for both
+output/salaries_vs_home_prices.html and docs/baseline-2026.html.
 """
 
 import csv
@@ -101,20 +102,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </span>
       </div>
       <p class="text-xs text-[var(--muted-foreground)] mt-1">
-        Full CBRE Scoring Tech Talent 2026 Top 50 (42 U.S. + 8 Canadian metros) plotted against November 2026 typical home values (Zillow ZHVI &amp; CREA MLS HPI at 1.421 CAD/USD). Click any bubble to pin details.
+        Full CBRE Scoring Tech Talent 2026 Top 50 (42 U.S. + 8 Canadian metros) plotted against November 2026 Detached Home and Condo/Apartment prices (Zillow ZHVI SFR/Condo &amp; CREA MLS® HPI Single-Family/Apartment at 1.421 CAD/USD). Click any bubble to pin details.
       </p>
     </div>
 
     <!-- Scatter Card -->
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 select-none">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
-        <div class="inline-flex items-center gap-1.5" role="group" aria-label="Country filter">
-          <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="ALL" data-active="true">All (50)</button>
-          <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="US" data-active="false">U.S. (42)</button>
-          <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="Canada" data-active="false">Canada (8)</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Home Type Toggle -->
+          <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" role="group" aria-label="Home type">
+            <button class="btn-seg px-2.5 py-1 rounded-md font-semibold border-0" data-hometype="detached" data-active="true">Detached Home</button>
+            <button class="btn-seg px-2.5 py-1 rounded-md font-semibold border-0" data-hometype="condo" data-active="false">Condo / Apartment</button>
+          </div>
+          <!-- Country Filter -->
+          <div class="inline-flex items-center gap-1.5" role="group" aria-label="Country filter">
+            <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="ALL" data-active="true">All (50)</button>
+            <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="US" data-active="false">U.S. (42)</button>
+            <button class="btn-seg px-2.5 py-1 rounded-md font-medium" data-country="Canada" data-active="false">Canada (8)</button>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
-          <button id="flipAxesBtn" type="button" class="btn-seg px-2.5 py-1 rounded-md font-medium" data-active="false" title="Swap Home Value and Tech Wage axes">
+          <button id="flipAxesBtn" type="button" class="btn-seg px-2.5 py-1 rounded-md font-medium" data-active="false" title="Swap Home Price and Tech Wage axes">
             ⇄ Flip Axes
           </button>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -129,7 +138,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
 
       <div id="chartWrap" class="relative w-full overflow-x-auto min-w-0">
-        <svg id="plot" viewBox="0 0 920 430" class="w-full min-w-[600px] h-auto block" role="img" aria-label="Scatter plot of tech salaries versus typical home values across 50 North American metros in 2026"></svg>
+        <svg id="plot" viewBox="0 0 920 430" class="w-full min-w-[600px] h-auto block" role="img" aria-label="Scatter plot of tech salaries versus home prices across 50 North American metros in 2026"></svg>
         <div id="tooltip" class="hidden pointer-events-none absolute z-20 w-64 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs shadow-lg"></div>
       </div>
 
@@ -137,11 +146,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="flex items-center gap-3">
           <span class="inline-flex items-center gap-1.5">
             <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>
-            U.S. (Zillow ZHVI, Nov 2026)
+            <span id="legendUS">U.S. (Zillow ZHVI SFR, Nov 2026)</span>
           </span>
           <span class="inline-flex items-center gap-1.5">
             <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>
-            Canada (CREA HPI, 1.421 FX)
+            <span id="legendCA">Canada (CREA Single-Family HPI, 1.421 FX)</span>
           </span>
           <span class="hidden sm:inline">· Bubble size = 2025 tech workforce</span>
         </div>
@@ -154,7 +163,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-semibold text-[var(--foreground)]">CBRE 2026 Top 50 Scorecard &amp; Housing Ratios</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Click any column header to sort · Filtered by country/size controls above.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Click any column header to sort · Filtered by home type and country/size controls above.</p>
         </div>
         <input id="searchInput" type="search" placeholder="Filter metro…" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)] w-48" />
       </div>
@@ -167,7 +176,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <th class="sortable py-2 pr-3 font-semibold" data-sort="country">Country</th>
               <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="score">CBRE Score</th>
               <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="wage">Avg. Tech Wage</th>
-              <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="home">Typical Home (USD)</th>
+              <th id="homeColHdr" class="sortable py-2 pr-3 font-semibold text-right" data-sort="home">Detached Home (USD)</th>
               <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="ratio">Price / Wage</th>
               <th class="sortable py-2 pr-3 font-semibold text-right" data-sort="wf">Tech Workforce</th>
               <th class="sortable py-2 font-semibold text-right" data-sort="growth">3-Yr Growth</th>
@@ -219,6 +228,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     };
 
     const state = {
+      homeType: "detached",
       country: "ALL",
       largeOnly: false,
       showGuides: true,
@@ -235,7 +245,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const tbody = document.getElementById("scoreTableBody");
 
     const fmtUSD = n => "$" + Math.round(n).toLocaleString("en-US");
-    const fmtK = n => n >= 1e6 ? "$" + (n / 1e6).toFixed(2).replace(/\.00$/, "") + "M" : "$" + Math.round(n / 1000) + "k";
+    const fmtK = n => n >= 1e6 ? "$" + (n / 1e6).toFixed(2).replace(/\.00$/, "").replace(/0$/, "") + "M" : "$" + Math.round(n / 1000) + "k";
+
+    const getHome = d => state.homeType === "condo" ? d.hc : d.hd;
+    const getLocal = d => state.homeType === "condo" ? d.hcl : d.hdl;
+    const getRatio = d => state.homeType === "condo" ? d.rc : d.rd;
+    const homeLabel = () => state.homeType === "condo" ? "Condo / Apartment" : "Detached Home";
 
     function el(tag, attrs = {}, text = null) {
       const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -245,18 +260,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function showTip(d, evt) {
-      const ratio = d.ratio;
+      const home = getHome(d);
+      const local = getLocal(d);
+      const ratio = getRatio(d);
       const tier = ratio < 3.5
         ? { label: "High value", color: "var(--success)" }
         : ratio <= 5.5
           ? { label: "Moderate", color: "var(--warning)" }
           : { label: "Stretched", color: "var(--error)" };
 
+      const cadLabel = state.homeType === "condo" ? "Local (CREA Apt HPI)" : "Local (CREA SF HPI)";
       const cadLine = d.cur === "CAD"
-        ? `<div class="flex justify-between text-[var(--muted-foreground)]"><span>Local (CREA HPI)</span><span class="font-mono tab-nums">CA$${d.local.toLocaleString("en-US")}</span></div>`
-        : "";
-      const redfinLine = d.redfin
-        ? `<div class="flex justify-between text-[var(--muted-foreground)]"><span>Redfin Median Sale</span><span class="font-mono tab-nums">${fmtUSD(d.redfin)}</span></div>`
+        ? `<div class="flex justify-between text-[var(--muted-foreground)]"><span>${cadLabel}</span><span class="font-mono tab-nums">CA$${local.toLocaleString("en-US")}</span></div>`
         : "";
 
       tooltip.innerHTML = `
@@ -266,9 +281,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div class="space-y-0.5">
           <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Avg. Tech Wage</span><span class="font-mono tab-nums font-medium">${fmtUSD(d.wage)}</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Typical Home</span><span class="font-mono tab-nums font-medium">${fmtUSD(d.home)}</span></div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">${homeLabel()}</span><span class="font-mono tab-nums font-medium">${fmtUSD(home)}</span></div>
           ${cadLine}
-          ${redfinLine}
           <div class="flex justify-between pt-1 mt-1 border-t border-[var(--card-border)]">
             <span class="text-[var(--muted-foreground)]">Price / Wage</span>
             <span class="font-mono tab-nums font-semibold" style="color:${tier.color}">${ratio.toFixed(2)}× (${tier.label})</span>
@@ -305,6 +319,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       );
     }
 
+    function syncCopy() {
+      const isCondo = state.homeType === "condo";
+      document.getElementById("homeColHdr").textContent = isCondo ? "Condo / Apt (USD)" : "Detached Home (USD)";
+      document.getElementById("legendUS").textContent = isCondo
+        ? "U.S. (Zillow ZHVI Condo, Nov 2026)"
+        : "U.S. (Zillow ZHVI SFR, Nov 2026)";
+      document.getElementById("legendCA").textContent = isCondo
+        ? "Canada (CREA Apartment HPI, 1.421 FX)"
+        : "Canada (CREA Single-Family HPI, 1.421 FX)";
+    }
+
     function renderPlot() {
       svg.innerHTML = "";
       const W = 920, H = 430;
@@ -312,11 +337,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const pw = W - ml - mr, ph = H - mt - mb;
 
       const filtered = getFiltered();
+      const isCondo = state.homeType === "condo";
 
       const wageMin = state.country === "Canada" ? 65000 : 60000;
       const wageMax = state.country === "Canada" ? 95000 : 225000;
-      const homeMin = state.country === "Canada" ? 200000 : 150000;
-      const homeMax = state.country === "Canada" ? 820000 : 1360000;
+      const homeMin = isCondo
+        ? 100000
+        : (state.country === "Canada" ? 250000 : 150000);
+      const homeMax = isCondo
+        ? (state.country === "Canada" ? 540000 : 820000)
+        : (state.country === "Canada" ? 1350000 : 1480000);
 
       const xMin = state.flipped ? homeMin : wageMin;
       const xMax = state.flipped ? homeMax : wageMax;
@@ -326,12 +356,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const sx = v => ml + (v - xMin) / (xMax - xMin) * pw;
       const sy = v => mt + ph - (v - yMin) / (yMax - yMin) * ph;
 
-      const xStep = state.flipped
-        ? (state.country === "Canada" ? 100000 : 200000)
-        : (state.country === "Canada" ? 5000 : 25000);
-      const yStep = state.flipped
-        ? (state.country === "Canada" ? 5000 : 25000)
-        : (state.country === "Canada" ? 100000 : 200000);
+      const homeStep = isCondo ? 100000 : 200000;
+      const wageStep = state.country === "Canada" ? 5000 : 25000;
+      const xStep = state.flipped ? homeStep : wageStep;
+      const yStep = state.flipped ? wageStep : homeStep;
 
       for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax; x += xStep) {
         const gx = sx(x);
@@ -345,13 +373,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
 
       if (state.showGuides) {
-        const guides = [
-          { m: 3, label: "3×", color: "var(--success)" },
-          { m: 5, label: "5×", color: "var(--warning)" },
-          { m: 8, label: "8×", color: "var(--error)" }
-        ];
+        const guides = isCondo
+          ? [
+              { m: 2, label: "2×", color: "var(--success)" },
+              { m: 3, label: "3×", color: "var(--success)" },
+              { m: 5, label: "5×", color: "var(--warning)" },
+              { m: 8, label: "8×", color: "var(--error)" }
+            ]
+          : [
+              { m: 3, label: "3×", color: "var(--success)" },
+              { m: 5, label: "5×", color: "var(--warning)" },
+              { m: 8, label: "8×", color: "var(--error)" }
+            ];
         for (const g of guides) {
-          // home = m * wage
           const w1 = Math.max(wageMin, homeMin / g.m);
           const w2 = Math.min(wageMax, homeMax / g.m);
           if (w1 < w2) {
@@ -371,23 +405,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
       }
 
+      const homeAxisTitle = `${homeLabel()} Price (USD)`;
       svg.appendChild(el("line", { x1: ml, y1: mt + ph, x2: ml + pw, y2: mt + ph, stroke: "var(--border)", "stroke-width": 1.2 }));
       svg.appendChild(el("line", { x1: ml, y1: mt, x2: ml, y2: mt + ph, stroke: "var(--border)", "stroke-width": 1.2 }));
       svg.appendChild(el("text", {
         x: ml + pw / 2, y: H - 8, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "var(--muted-foreground)"
-      }, state.flipped ? "Typical Home Value (USD)" : "Avg. Tech-Industry Wage (USD)"));
+      }, state.flipped ? homeAxisTitle : "Avg. Tech-Industry Wage (USD)"));
       svg.appendChild(el("text", {
         x: 16, y: mt + ph / 2, "text-anchor": "middle", "font-size": 12, "font-weight": 600,
         fill: "var(--muted-foreground)", transform: `rotate(-90 16 ${mt + ph / 2})`
-      }, state.flipped ? "Avg. Tech-Industry Wage (USD)" : "Typical Home Value (USD)"));
+      }, state.flipped ? "Avg. Tech-Industry Wage (USD)" : homeAxisTitle));
 
       const sorted = [...filtered].sort((a, b) => b.wf - a.wf);
       const rScale = wf => 4.5 + Math.sqrt(wf / 394300) * 14;
       const labelMap = state.flipped ? LABELS_FLIPPED : LABELS_UNFLIPPED;
 
       for (const d of sorted) {
-        const cx = sx(state.flipped ? d.home : d.wage);
-        const cy = sy(state.flipped ? d.wage : d.home);
+        const home = getHome(d);
+        const cx = sx(state.flipped ? home : d.wage);
+        const cy = sy(state.flipped ? d.wage : home);
         const r = rScale(d.wf);
         const fill = d.country === "US" ? "var(--chart-1)" : "var(--chart-2)";
         const isPinned = state.pinned && state.pinned.market === d.market;
@@ -430,14 +466,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       let rows = getFiltered().filter(d => !q || d.market.toLowerCase().includes(q) || d.country.toLowerCase().includes(q));
       const key = state.sortKey;
       const dir = state.sortAsc ? 1 : -1;
+      const valFor = (d) => key === "home" ? getHome(d) : (key === "ratio" ? getRatio(d) : d[key]);
       rows.sort((a, b) => {
-        const av = a[key], bv = b[key];
+        const av = valFor(a), bv = valFor(b);
         if (typeof av === "string") return av.localeCompare(bv) * dir;
         return (av - bv) * dir;
       });
       tbody.innerHTML = rows.map(d => {
+        const home = getHome(d);
+        const ratio = getRatio(d);
         const badgeColor = d.country === "US" ? "var(--chart-1)" : "var(--chart-2)";
-        const ratioColor = d.ratio < 3.5 ? "var(--success)" : d.ratio <= 5.5 ? "var(--warning)" : "var(--error)";
+        const ratioColor = ratio < 3.5 ? "var(--success)" : ratio <= 5.5 ? "var(--warning)" : "var(--error)";
         const gSign = d.growth > 0 ? "+" : "";
         return `
           <tr class="hover:bg-[var(--content)]/60 transition-colors">
@@ -450,8 +489,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             </td>
             <td class="py-1.5 pr-3 text-right font-semibold text-[var(--foreground)]">${d.score.toFixed(2)}</td>
             <td class="py-1.5 pr-3 text-right">${fmtUSD(d.wage)}</td>
-            <td class="py-1.5 pr-3 text-right">${fmtUSD(d.home)}</td>
-            <td class="py-1.5 pr-3 text-right font-semibold" style="color:${ratioColor}">${d.ratio.toFixed(2)}×</td>
+            <td class="py-1.5 pr-3 text-right">${fmtUSD(home)}</td>
+            <td class="py-1.5 pr-3 text-right font-semibold" style="color:${ratioColor}">${ratio.toFixed(2)}×</td>
             <td class="py-1.5 pr-3 text-right text-[var(--muted-foreground)]">${d.wf.toLocaleString("en-US")}</td>
             <td class="py-1.5 text-right text-[var(--muted-foreground)]">${gSign}${d.growth.toFixed(1)}%</td>
           </tr>`;
@@ -459,16 +498,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderAll() {
+      syncCopy();
       renderPlot();
       renderTable();
     }
+
+    document.querySelectorAll("[data-hometype]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.homeType = btn.dataset.hometype;
+        state.pinned = null;
+        tooltip.classList.add("hidden");
+        document.querySelectorAll("[data-hometype]").forEach(b => b.dataset.active = String(b === btn));
+        renderAll();
+      });
+    });
 
     document.querySelectorAll("[data-country]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.country = btn.dataset.country;
         state.pinned = null;
         tooltip.classList.add("hidden");
-        document.querySelectorAll("[data-country]").forEach(b => b.dataset.active = (b === btn));
+        document.querySelectorAll("[data-country]").forEach(b => b.dataset.active = String(b === btn));
         renderAll();
       });
     });
@@ -552,7 +602,6 @@ def main() -> None:
     records = []
     with csv_path.open("r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            redfin_raw = (row.get("redfin_median_sale_oct2026_usd") or "").strip()
             records.append(
                 {
                     "rank": int(row["rank"]),
@@ -563,11 +612,13 @@ def main() -> None:
                     "wf": int(float(row["tech_workforce_2025"])),
                     "growth": float(row["workforce_3yr_growth_pct"]),
                     "wage": int(round(float(row["avg_tech_industry_wage_usd"]))),
-                    "home": int(round(float(row["home_price_usd"]))),
-                    "local": int(round(float(row["home_price_local"]))),
+                    "hd": int(round(float(row["detached_price_usd"]))),
+                    "hdl": int(round(float(row["detached_price_local"]))),
+                    "rd": round(float(row["detached_ratio"]), 2),
+                    "hc": int(round(float(row["condo_price_usd"]))),
+                    "hcl": int(round(float(row["condo_price_local"]))),
+                    "rc": round(float(row["condo_ratio"]), 2),
                     "cur": row["local_currency"],
-                    "ratio": round(float(row["price_to_wage_ratio"]), 2),
-                    "redfin": int(round(float(redfin_raw))) if redfin_raw else None,
                 }
             )
 
