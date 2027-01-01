@@ -132,7 +132,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <input id="showGuides" type="checkbox" checked class="accent-[var(--primary)]" />
-            <span>3× / 5× / 8× guides</span>
+            <span>3× / 5× / 8× / 12× guides</span>
           </label>
         </div>
       </div>
@@ -375,7 +375,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const guides = [
           { m: 3, label: "3×", color: "var(--success)" },
           { m: 5, label: "5×", color: "var(--warning)" },
-          { m: 8, label: "8×", color: "var(--error)" }
+          { m: 8, label: "8×", color: "var(--error)" },
+          { m: 12, label: "12×", color: "var(--error)" }
         ];
         for (const g of guides) {
           const w1 = Math.max(wageMin, homeMin / g.m);

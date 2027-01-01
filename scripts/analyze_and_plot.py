@@ -110,8 +110,8 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
         lbl = f"${ytick/1e6:.1f}M" if ytick >= 1000000 else f"${ytick//1000}k"
         parts.append(f'<text x="{ml-10}" y="{gy+4:.1f}" text-anchor="end" font-size="11" fill="#475569">{lbl}</text>')
 
-    # Ratio iso-lines (home = mult * wage -> 3x, 5x, 8x)
-    for mult, label, color in [(3, "3x", "#10b981"), (5, "5x", "#f59e0b"), (8, "8x", "#ef4444")]:
+    # Ratio iso-lines (home = mult * wage -> 3x, 5x, 8x, 12x)
+    for mult, label, color in [(3, "3x", "#10b981"), (5, "5x", "#f59e0b"), (8, "8x", "#ef4444"), (12, "12x", "#be123c")]:
         x1 = max(x_min, y_min / mult)
         x2 = min(x_max, y_max / mult)
         if x1 < x2:
@@ -119,9 +119,12 @@ def render_svg(rows: list[dict], out_path: Path) -> None:
                 f'<line x1="{sx(x1):.1f}" y1="{sy(x1*mult):.1f}" x2="{sx(x2):.1f}" y2="{sy(x2*mult):.1f}" '
                 f'stroke="{color}" stroke-width="1.3" stroke-dasharray="5,4" opacity="0.65"/>'
             )
-            lx, ly = sx(x2) - 4, sy(x2 * mult) + 14
+            if mult == 12:
+                lx, ly, anchor = sx(x2) + 5, sy(x2 * mult) + 14, "start"
+            else:
+                lx, ly, anchor = sx(x2) - 4, sy(x2 * mult) + 14, "end"
             parts.append(
-                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="end" font-size="11" font-weight="600" fill="{color}">'
+                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" font-size="11" font-weight="600" fill="{color}">'
                 f"{label} wage</text>"
             )
 
